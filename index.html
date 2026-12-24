@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Save Your Pet</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#16203a">
 <style>
   body { margin: 0; overflow: hidden; touch-action: none; background: #8fd3ff; }
   canvas { display: block; touch-action: none; }
@@ -866,7 +869,7 @@ function hungerRate(p) {
 // ===== ذخیره‌سازی (روی همین گوشی) =====
 let SAVE = {
   id: '', name: 'Player', look: {}, friends: [], names: {}, music: 60, sens: 50, song: 0,
-  inv: [], bag: [], found: {}, stick: -1, slots: [null, null, null], cash: 0, home: null, hunger: 0,
+  codes: [], inv: [], bag: [], found: {}, stick: -1, slots: [null, null, null], cash: 0, home: null, hunger: 0,
   food: { day: '', n: 0 }, speed: 1, str: 1, upT: 0, upB: 0
 };
 try {
@@ -1652,8 +1655,81 @@ function updateGymUI() {
   gymBody.append(info,
     gymRow('Treadmill (Speed)', 'upT', 'T'),
     gymRow('Pull-ups (Strength)', 'upB', 'B'));
+
+  const codeRow = document.createElement('div');
+  codeRow.className = 'row';
+  const input = document.createElement('input');
+  input.placeholder = 'Secret code';
+  input.inputMode = 'numeric';
+  input.maxLength = 6;
+  const ok = document.createElement('button');
+  ok.textContent = 'Use';
+  ok.addEventListener('click', () => redeemCode(input.value));
+  codeRow.append(input, ok);
+  gymBody.append(codeRow);
 }
 gymBtn.addEventListener('click', () => { updateGymUI(); gymP.style.display = 'flex'; });
+
+// ===== وسیله‌های کددار: با وارد کردن کد در Gym ظاهر می‌شوند =====
+const CODE_GYMS = [
+  { code: '212121', gain: 100000,  label: '100K/s', color: 0x2dd4ff, x: -16 },
+  { code: '202020', gain: 100000,  label: '100K/s', color: 0xff4fd8, x: -8 },
+  { code: '222222', gain: 1000000, label: '1M/s',   color: 0xffc933, x: 12 }
+];
+const CODE_Z = 71;
+function gymSign(text) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 64;
+  const g = c.getContext('2d');
+  g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 8; g.strokeStyle = '#000'; g.strokeText(text, 128, 32);
+  g.fillStyle = '#fff'; g.fillText(text, 128, 32);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false }));
+  sp.scale.set(4.5, 1.1, 1);
+  return sp;
+}
+CODE_GYMS.forEach(cg => {
+  const group = new THREE.Group();
+  const glow = new THREE.MeshLambertMaterial({ color: cg.color, emissive: cg.color, emissiveIntensity: 0.55 });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x1c1c22 });
+  const piece = (w, h, d, x, y, z, mat) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || glow);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    group.add(m);
+  };
+  const tx = cg.x - 1.8, bx2 = cg.x + 1.8;
+  piece(3, 0.4, 6, tx, 0.7, CODE_Z);                 // تردمیل
+  piece(2.3, 0.08, 5.2, tx, 0.93, CODE_Z + 0.2, dark);
+  piece(3, 2, 0.4, tx, 1.9, CODE_Z - 2.8);
+  [-1.45, 1.45].forEach(d => piece(0.18, 0.18, 3.4, tx + d, 2.1, CODE_Z - 1.2));
+  piece(0.4, 4.8, 0.4, bx2, 2.9, CODE_Z - 2.2);      // بارفیکس
+  piece(0.4, 4.8, 0.4, bx2, 2.9, CODE_Z + 2.2);
+  piece(0.35, 0.35, 4.8, bx2, 5, CODE_Z);
+  const sign = gymSign('⚡ ' + cg.label);
+  sign.position.set(cg.x, 6.6, CODE_Z);
+  group.add(sign);
+  group.visible = SAVE.codes.includes(cg.code);
+  scene.add(group);
+  cg.group = group;
+  cg.tread = { x: tx, z: CODE_Z, gain: cg.gain };
+  cg.bar = { x: bx2, z: CODE_Z, gain: cg.gain };
+});
+function redeemCode(text) {
+  const code = String(text)
+    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/\s/g, '');
+  const cg = CODE_GYMS.find(c => c.code === code);
+  if (!cg) { showMsg('Wrong code'); return; }
+  if (SAVE.codes.includes(code)) { showMsg('Code already used'); return; }
+  SAVE.codes.push(code);
+  cg.group.visible = true;
+  save();
+  updateGymUI();
+  showMsg('Unlocked ' + cg.label + ' gym! It is behind Spawn');
+}
+let trainSpot = null;   // وسیله‌ای که الان روی آن تمرین می‌کنیم
 
 // ===== تمرین (خودکار: وقتی به وسیله می‌رسید شروع می‌شود) =====
 const hintEl = document.getElementById('hint');
@@ -1669,8 +1745,7 @@ function startTraining(kind) {
 }
 function stopTraining() {
   if (!training) return;
-  if (training === 'tread') player.position.set(TR.x, FLOOR_Y, TR.z + 5.5);
-  else player.position.set(PU.x, FLOOR_Y, PU.z + 5.5);
+  player.position.set(trainSpot.x, FLOOR_Y, trainSpot.z + (trainSpot.z === CODE_Z ? 5 : 5.5));
   training = null;
   trainCooldown = 1.2;
   save();
@@ -1679,20 +1754,28 @@ function checkAutoTrain(dt) {
   if (trainCooldown > 0) trainCooldown -= dt;
   if (training || carried || trainCooldown > 0) return;
   const px = player.position.x, pz = player.position.z;
-  if (Math.hypot(px - TR_TRIGGER.x, pz - TR_TRIGGER.z) < 1.6) startTraining('tread');
-  else if (Math.hypot(px - PU_TRIGGER.x, pz - PU_TRIGGER.z) < 1.6) startTraining('bar');
+  // وسیله‌های حیاط خودم و وسیله‌های کددار باز شده
+  const spots = [
+    { kind: 'tread', x: TR.x, z: TR.z, gain: TIERS[SAVE.upT].gain },
+    { kind: 'bar', x: PU.x, z: PU.z, gain: TIERS[SAVE.upB].gain }
+  ];
+  CODE_GYMS.forEach(cg => {
+    if (cg.group.visible) spots.push(Object.assign({ kind: 'tread' }, cg.tread), Object.assign({ kind: 'bar' }, cg.bar));
+  });
+  const spot = spots.find(o => Math.hypot(px - o.x, pz - (o.z + 3.5)) < 1.6);
+  if (spot) { trainSpot = spot; startTraining(spot.kind); }
 }
 function updateTraining(dt, t) {
   if (!training) return;
-  const gain = TIERS[training === 'tread' ? SAVE.upT : SAVE.upB].gain;
+  const gain = trainSpot.gain;
   if (training === 'tread') {
     SAVE.speed += gain * dt;
-    player.position.set(TR.x, 0.9, TR.z);
+    player.position.set(trainSpot.x, 0.9, trainSpot.z);
     player.rotation.y = Math.PI;
   } else {
     SAVE.str += gain * dt;
     const y = 2.75 - (0.5 + 0.5 * Math.sin(t * 5)) * 0.5;
-    player.position.set(PU.x, y, PU.z);
+    player.position.set(trainSpot.x, y, trainSpot.z);
     player.rotation.y = -Math.PI / 2;
   }
 }
