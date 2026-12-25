@@ -67,6 +67,14 @@
   #flash { position: fixed; inset: 0; background: #ff2020; opacity: 0; pointer-events: none; }
   h3 { margin: 10px 0 6px; font-size: 15px; color: #ffe27a; }
   #idxBtn { top: 204px; }
+  #jumpBtn { position: fixed; right: 160px; bottom: 120px; width: 70px; height: 70px; border: 0; border-radius: 50%;
+             background: #4aa8ff; color: #fff; font: bold 15px sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.4);
+             user-select: none; -webkit-user-select: none; touch-action: none; }
+  #banner { position: fixed; top: 22%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 90vw; z-index: 15;
+            display: none; pointer-events: none; white-space: pre-line; text-align: center; font: bold 16px sans-serif; color: #fff;
+            background: linear-gradient(135deg, #6d1fd0, #ff2d75, #ffb521); border: 3px solid #fff; border-radius: 16px; padding: 10px 16px;
+            box-shadow: 0 0 30px #ff7ac8; text-shadow: 0 2px 4px #000; }
+  body.inmenu #jumpBtn, body.inmenu #banner { display: none !important; }
   #hitBtn { position: fixed; right: 160px; bottom: 24px; width: 84px; height: 84px; border: 0;
             border-radius: 50%; background: #ff5d5d; color: #fff; font: bold 17px sans-serif; display: none;
             box-shadow: 0 4px 14px rgba(0,0,0,.4); user-select: none; -webkit-user-select: none; touch-action: none; }
@@ -166,6 +174,8 @@ window.addEventListener('error', e => {
 <button id="act">Pick up</button>
 <button id="idxBtn" class="topBtn">Index</button>
 <button id="hitBtn">Hit</button>
+<button id="jumpBtn">Jump</button>
+<div id="banner"></div>
 <button id="menuBtn" class="topBtn">Menu</button>
 <button id="songBtn" class="topBtn">🎵</button>
 <button id="setBtn" class="topBtn">⚙️</button>
@@ -178,6 +188,13 @@ window.addEventListener('error', e => {
   </div>
 </div>
 <div id="hint"></div>
+<div id="tradeP" class="overlay">
+  <div class="card">
+    <h2>🤝 Trade Table</h2>
+    <div id="tradeBody"></div>
+    <button class="closeBtn" id="tradeClose">Close</button>
+  </div>
+</div>
 
 <div id="inv" class="overlay">
   <div class="card">
@@ -254,7 +271,7 @@ const sky = new THREE.Mesh(
 scene.add(sky);
 // رنگ آسمان هر منطقه: [بالا، افق]
 const SKY = [[0x3d8be0, 0xbfe6ff], [0x3f86c9, 0xb8e3c8], [0x6f9fd8, 0xe8f6ff],
-             [0xd9884a, 0xffe2ad], [0x2a0d18, 0x8a3320]].map(c => c.map(h => new THREE.Color(h)));
+             [0xd9884a, 0xffe2ad], [0x2a0d18, 0x8a3320], [0x050318, 0x3a1a70]].map(c => c.map(h => new THREE.Color(h)));
 
 function block(w, h, d, x, y, z, color) {
   const m = new THREE.Mesh(
@@ -273,7 +290,8 @@ const ZONES = [
   { name: 'Forest',  z0:  -20, z1:   40, color: 0x3f9b4a },   // طول ۶۰
   { name: 'Ice',     z0: -110, z1:  -20, color: 0xd8f1ff },   // طول ۹۰
   { name: 'Desert',  z0: -230, z1: -110, color: 0xe5c277 },   // طول ۱۲۰
-  { name: 'Volcano', z0: -380, z1: -230, color: 0x4a2b2b }    // طول ۱۵۰
+  { name: 'Volcano', z0: -380, z1: -230, color: 0x4a2b2b },   // طول ۱۵۰
+  { name: 'Galaxy',  z0: -560, z1: -380, color: 0x1b1240 }    // منطقه جدید
 ];
 const RED_LINE_Z = 40;   // خط قرمز بین Spawn و Forest
 
@@ -322,7 +340,8 @@ const GROUND = [
   ['#3f9447', ['#56ad55', '#2c7436', '#7a9c45']],
   ['#dcf0fc', ['#ffffff', '#b9def5', '#cfeaff']],
   ['#e8c478', ['#f6da9a', '#d2a75a', '#c99a52']],
-  ['#43282a', ['#2a1718', '#62393a', '#8a3b22']]
+  ['#43282a', ['#2a1718', '#62393a', '#8a3b22']],
+  ['#1b1240', ['#2d1f66', '#241858', '#160e38', '#3a2a80', '#2d1f66', '#241858', '#7a6ad0']]
 ];
 ZONES.forEach((z, i) => {
   const len = z.z1 - z.z0;
@@ -340,11 +359,11 @@ const brick = (rx, ry) => new THREE.MeshLambertMaterial({ map: canvasTex(128, (g
     g.fillRect(c * 32 + (r % 2) * 16 + 2, r * 32 + 2, 28, 28);
   }
 }, rx, ry) });
-block(102, 6, 1, 0, 3, -380.5, 0).material = brick(17, 1);
+block(102, 6, 1, 0, 3, -560.5, 0).material = brick(17, 1);
 block(102, 6, 1, 0, 3, 80.5, 0).material = brick(17, 1);
-block(1, 6, 462, -50.5, 3, -150, 0).material = brick(77, 1);
-block(1, 6, 462, 50.5, 3, -150, 0).material = brick(77, 1);
-for (let z = -378; z <= 78; z += 12) [-50.5, 50.5].forEach(x => {
+block(1, 6, 642, -50.5, 3, -240, 0).material = brick(107, 1);
+block(1, 6, 642, 50.5, 3, -240, 0).material = brick(107, 1);
+for (let z = -558; z <= 78; z += 12) [-50.5, 50.5].forEach(x => {
   deco(new THREE.BoxGeometry(1.8, 7.4, 1.8), 0x6a6d85, x, 3.7, z);
   deco(new THREE.ConeGeometry(1.5, 1.4, 4), 0x44465a, x, 8.1, z, Math.PI / 4);
 });
@@ -458,8 +477,63 @@ scatter(4, 8, (x, z) => {
   deco(G.disc, lavaMat, x, 6.55, z, 0, 1.2, 1, 1.2);
 });
 
+// ===== گرافیک بیشتر =====
+function bush(x, z, c) { [[0, 0, 0.9], [0.7, 0.2, 0.6], [-0.7, 0.1, 0.65]].forEach(p => deco(G.leaf, c, x + p[0], 0.5 + p[2] * 0.6, z + p[1], p[0], p[2], p[2] * 0.8, p[2])); }
+function lamp(x, z) {
+  deco(G.box, 0x2c3040, x, 2.2, z, 0, 0.2, 3.4, 0.2);
+  deco(G.ball, mat(0xfff2a8, { emissive: 0xaa8a20 }), x, 4.1, z, 0, 0.4, 0.45, 0.4);
+  deco(G.pine, 0x2c3040, x, 4.65, z, 0, 0.22, 0.18, 0.22);
+}
+scatter(1, 40, (x, z) => bush(x, z, 0x2f8a3c));
+scatter(1, 8, (x, z) => deco(G.trunk, 0x8a5a30, x, 0.9, z, rnd(0, 3), 1, 1.3, 1).rotation.z = Math.PI / 2);
+scatter(1, 25, (x, z) => deco(G.rock, mat(0x8a909c, { flatShading: true }), x, 0.6, z, rnd(0, 3), rnd(0.3, 0.9), rnd(0.3, 0.6), rnd(0.3, 0.9)));
+scatter(2, 6, (x, z) => {   // ایگلو
+  deco(G.ball, 0xeef9ff, x, 0.5, z, 0, 2.4, 2.1, 2.4);
+  deco(G.ball, 0x24506a, x, 0.6, z + 2.2, 0, 0.8, 1, 0.3);
+});
+scatter(3, 14, (x, z) => {   // نخل
+  deco(G.trunk, 0x9a6a3a, x, 3, z, 0, 0.8, 1.9, 0.8);
+  for (let i = 0; i < 6; i++) deco(G.ball, 0x3fae4a, x + Math.cos(i) * 1.5, 5.7, z + Math.sin(i) * 1.5, -i, 1.8, 0.15, 0.5);
+  deco(G.ball, 0x7a4a1f, x, 5.5, z, 0, 0.45, 0.45, 0.45);
+});
+scatter(4, 40, (x, z) => deco(G.pine, mat(0x2a1718, { flatShading: true }), x, 1.4, z, rnd(0, 3), 0.35, rnd(0.5, 1.2), 0.35));
+// فواره در Spawn
+deco(G.disc, 0x9aa0b0, 30, 0.9, 70, 0, 4, 6, 4);
+deco(G.disc, mat(0x4ac8ff, { emissive: 0x0a4a70 }), 30, 1.45, 70, 0, 3.5, 1, 3.5);
+deco(G.stem, 0xd9dde8, 30, 2.4, 70, 0, 6, 4, 6);
+deco(G.disc, 0x9aa0b0, 30, 3.4, 70, 0, 1.4, 2, 1.4);
+for (let i = 0; i < 14; i++) deco(G.ball, mat(0x9fe4ff, { emissive: 0x2a6a90 }), 30 + Math.cos(i) * (0.6 + i % 3 * 0.6), 4.4 - (i % 3) * 0.9, 70 + Math.sin(i) * (0.6 + i % 3 * 0.6), 0, 0.2, 0.3, 0.2);
+for (let z = 41.5; z < 79; z += 2.2) deco(G.disc, 0xd9c9a8, 16.5 + Math.sin(z) * 0.3, 0.53, z, z, 0.9, 0.6, 0.9);
+for (let x = -44; x <= 44; x += 11) { lamp(x, 43); bush(x + 5, 79, 0x45b552); }
+// رنگین‌کمان بالای خط قرمز
+[0xff4d4d, 0xffa63d, 0xffe14d, 0x54d96a, 0x4aa8ff, 0x9b6bff].forEach((c, i) => {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(30 - i * 0.8, 0.4, 6, 48, Math.PI), new THREE.MeshBasicMaterial({ color: c, fog: false }));
+  m.position.set(0, 0, RED_LINE_Z); scene.add(m);
+});
+// منطقه کهکشان
+const galMats = [0x6ffcff, 0xff6fe0, 0xffe066, 0x9b6bff].map(c => new THREE.MeshBasicMaterial({ color: c }));
+scatter(5, 45, (x, z) => {
+  const h = rnd(1, 3.5), m = galMats[(Math.random() * 4) | 0];
+  deco(G.crystal, m, x, h, z, rnd(0, 3), h * 0.3, h, h * 0.3);
+  deco(G.rock, mat(0x3a2a70, { flatShading: true }), x, 0.6, z, rnd(0, 3), 1.4, 0.7, 1.4);
+});
+scatter(5, 120, (x, z) => deco(G.crystal, galMats[(Math.random() * 4) | 0], x, rnd(3, 16), z, 0, 0.18, 0.28, 0.18));
+scatter(5, 8, (x, z) => {
+  const y = rnd(9, 15);
+  deco(G.ball, [0xff8a5a, 0x5ac8ff, 0xc07aff][(Math.random() * 3) | 0], x, y, z, 0, 1.6, 1.6, 1.6);
+  deco(new THREE.TorusGeometry(1, 0.08, 6, 30), galMats[2], x, y, z, 0, 2.7, 2.7, 1).rotation.x = 1.3;
+});
+
+// میز معامله
+const TRADE = { x: -28, z: 70 };
+block(5, 0.35, 2.8, TRADE.x, 2, TRADE.z, 0xb5773a);
+block(5.3, 0.12, 0.9, TRADE.x, 2.22, TRADE.z, 0x2e9e55);
+[-2.2, 2.2].forEach(dx => [-1.1, 1.1].forEach(dz => block(0.35, 1.5, 0.35, TRADE.x + dx, 1.2, TRADE.z + dz, 0x6e4720)));
+[-3.4, 3.4].forEach(dx => { block(1.1, 0.3, 1.4, TRADE.x + dx, 1.3, TRADE.z, 0xe8503a); block(0.25, 1.8, 1.4, TRADE.x + dx * 1.15, 2.1, TRADE.z, 0xe8503a); });
+[-1, 1].forEach(s => deco(G.ball, 0xffd21f, TRADE.x + s * 1.3, 2.6, TRADE.z, 0, 0.4, 0.5, 0.4));
+
 // کوه‌ها و هرم‌ها بیرون دیوار
-const MOUNT = [0x6fae58, 0x3c7f4c, 0xbcdcf2, 0xd7a862, 0x3d2224];
+const MOUNT = [0x6fae58, 0x3c7f4c, 0xbcdcf2, 0xd7a862, 0x3d2224, 0x2a1a5a];
 ZONES.forEach((z, i) => {
   for (let k = z.z0 + 10; k < z.z1; k += 26) [-1, 1].forEach(s => {
     const h = rnd(18, 40), r = rnd(14, 24), x = s * rnd(72, 100);
@@ -496,7 +570,7 @@ let myServer = null;
 const yards = [];
 const BASIC_COLOR = 0x8b6b4a;
 let PADS = [];
-let HOUSE, TR, PU, crownT, crownP;
+let HOUSE, TR, PU;
 let eqT = [], eqP = [];
 
 PLOTS.forEach((plot, pi) => {
@@ -506,18 +580,41 @@ PLOTS.forEach((plot, pi) => {
   [-4, 0, 4].forEach(dx => {
     block(3.4, 0.2, 3.4, cx - 8 + dx, 0.65, zc, PLOT_COLORS[pi]);
   });
-  // خانه
-  block(6, 4, 6, cx + 4, 2.5, zc - 1, 0xd9a066);
-  block(7.4, 0.4, 7.4, cx + 4, 4.65, zc - 1, 0xf7ead0);
-  deco(new THREE.ConeGeometry(5.3, 3, 4), PLOT_COLORS[pi], cx + 4, 6.35, zc - 1, Math.PI / 4);
-  deco(G.box, 0xa0523a, cx + 6, 6.6, zc - 2, 0, 0.9, 2, 0.9);
-  block(1.6, 2.4, 0.2, cx + 4, 1.7, zc + 2.1, 0x6e4720);
-  deco(G.ball, 0xffd700, cx + 4.5, 1.7, zc + 2.25, 0, 0.14, 0.14, 0.14);
-  [-2, 2].forEach(dx => {
-    deco(G.box, 0xffffff, cx + 4 + dx, 2.7, zc + 2.05, 0, 1.4, 1.4, 0.1);
-    deco(G.box, mat(0x8fd8ff, { emissive: 0x23506a }), cx + 4 + dx, 2.7, zc + 2.12, 0, 1.1, 1.1, 0.1);
-    deco(G.box, 0xffffff, cx + 4 + dx, 2.7, zc + 2.2, 0, 0.1, 1.1, 0.05);
+  // خانه کارتونی با جزئیات
+  const hx = cx + 4, hz = zc - 1, wall = [0xffe3a8, 0xcfe8ff, 0xffd2d2, 0xd5f5d0, 0xe8d6ff, 0xffdcc0][pi];
+  block(6, 4, 6, hx, 2.5, hz, wall);
+  deco(G.box, 0x8a8f9c, hx, 0.8, hz, 0, 6.4, 0.6, 6.4);
+  [-3, 3].forEach(a => [-3, 3].forEach(b => deco(G.box, 0x9a6236, hx + a, 2.5, hz + b, 0, 0.35, 4, 0.35)));
+  deco(G.box, 0x9a6236, hx, 4.55, hz, 0, 7, 0.3, 7);
+  [[5.4, 2, 5.6], [4, 1.8, 6.6], [2.5, 1.6, 7.6]].forEach((p, i) => {
+    deco(new THREE.ConeGeometry(p[0], p[1], 4), i % 2 ? 0xffffff : PLOT_COLORS[pi], hx, p[2], hz, Math.PI / 4);
+    if (i === 1) deco(new THREE.ConeGeometry(p[0] * 0.97, p[1] * 0.97, 4), PLOT_COLORS[pi], hx, p[2] + 0.12, hz, Math.PI / 4);
   });
+  deco(G.ball, 0xffd700, hx, 8.55, hz, 0, 0.3, 0.3, 0.3);
+  deco(G.box, 0xa0523a, hx + 2, 6.7, hz - 1, 0, 0.9, 2.4, 0.9);
+  deco(G.box, 0x5a2a1a, hx + 2, 7.95, hz - 1, 0, 1.15, 0.25, 1.15);
+  [0, 1, 2].forEach(i => deco(G.ball, 0xf4f4f8, hx + 2 + i * 0.35, 8.5 + i * 0.65, hz - 1, 0, 0.35 + i * 0.12, 0.3 + i * 0.1, 0.35 + i * 0.12));
+  deco(G.box, 0xffffff, hx, 1.75, zc + 2.05, 0, 2, 2.6, 0.12);
+  block(1.6, 2.4, 0.2, hx, 1.7, zc + 2.1, 0x8a4f22);
+  deco(G.disc, 0x8a4f22, hx, 2.9, zc + 2.05, 0, 0.8, 1.2, 0.8).rotation.x = Math.PI / 2;
+  deco(G.ball, 0xffd700, hx + 0.5, 1.7, zc + 2.25, 0, 0.14, 0.14, 0.14);
+  deco(G.box, PLOT_COLORS[pi], hx, 3.75, zc + 2.6, 0, 2.6, 0.2, 1.3).rotation.x = 0.3;
+  [-2, 2].forEach(dx => {
+    deco(G.box, 0xffffff, hx + dx, 2.7, zc + 2.05, 0, 1.4, 1.4, 0.1);
+    deco(G.box, mat(0x8fd8ff, { emissive: 0x23506a }), hx + dx, 2.7, zc + 2.12, 0, 1.1, 1.1, 0.1);
+    deco(G.box, 0xffffff, hx + dx, 2.7, zc + 2.2, 0, 0.1, 1.1, 0.05);
+    deco(G.box, 0xffffff, hx + dx, 2.7, zc + 2.2, 0, 1.1, 0.1, 0.05);
+    [-0.85, 0.85].forEach(s => deco(G.box, PLOT_COLORS[pi], hx + dx + s, 2.7, zc + 2.1, 0, 0.28, 1.5, 0.12));
+    deco(G.box, 0x8a4f22, hx + dx, 1.85, zc + 2.3, 0, 1.6, 0.35, 0.45);
+    [-0.5, 0, 0.5].forEach((f, i) => deco(G.ball, [0xff5d8f, 0xffe14d, 0xb583ff][i], hx + dx + f, 2.13, zc + 2.33, 0, 0.2, 0.2, 0.2));
+    deco(G.leaf, 0x3fae4a, hx + dx * 1.45, 1, zc + 2.4, dx, 0.7, 0.65, 0.7);
+  });
+  [-3.03, 3.03].forEach(dx => { deco(G.box, 0xffffff, hx + dx, 2.8, hz, 0, 0.1, 1.5, 1.5); deco(G.box, mat(0x8fd8ff, { emissive: 0x23506a }), hx + dx * 1.02, 2.8, hz, 0, 0.1, 1.2, 1.2); });
+  [2.5, 3.4].forEach(d => deco(G.box, 0xb8bcc8, hx, 0.62, zc + d, 0, 2 - (d - 2.5) * 0.4, 0.12, 0.8));
+  deco(G.box, 0x6e4720, hx - 3.6, 1.2, zc + 3, 0, 0.18, 1.4, 0.18);
+  deco(G.box, 0xe8503a, hx - 3.6, 2.05, zc + 3, 0, 0.9, 0.55, 0.6);
+  deco(G.ball, mat(0xfff2a8, { emissive: 0xaa8a20 }), hx + 1.3, 3.1, zc + 2.2, 0, 0.18, 0.24, 0.18);
+
   for (let fx = -15; fx <= -1; fx += 1.4) deco(G.box, 0xffffff, cx + fx, 1.05, zc - 3.4, 0, 0.25, 1.1, 0.2);
   deco(G.box, 0xffffff, cx - 8, 1.25, zc - 3.4, 0, 14.2, 0.15, 0.1);
   // تردمیل (کنار خانه)
@@ -538,18 +635,11 @@ PLOTS.forEach((plot, pi) => {
     eqT: [t1, t2, ...rails], eqP: [b1, b2, b3]
   });
 });
-crownT = block(1.6, 0.5, 0.5, 0, 3.2, 0, 0xffd700);
-crownP = block(0.5, 0.5, 1.6, 0, 5.5, 0, 0xffd700);
-crownT.visible = crownP.visible = false;
 function useYard(i) {
   const y = yards[i];
-  // وسیله‌های حیاط قبلی به رنگ ساده برمی‌گردند
-  eqT.concat(eqP).forEach(m => { m.material.color.setHex(BASIC_COLOR); m.material.emissive.setHex(0); });
   yards.forEach((o, k) => o.floor.material.color.setHex(k === i ? 0xfff1c2 : 0xe4e6ea));
   MY_PLOT = i;
   PADS = y.pads; HOUSE = y.HOUSE; TR = y.TR; PU = y.PU; eqT = y.eqT; eqP = y.eqP;
-  crownT.position.set(TR.x, 3.2, TR.z - 2.8);
-  crownP.position.set(PU.x, 5.5, PU.z);
 }
 useYard(0);
 
@@ -601,7 +691,10 @@ const TIERS = [
   { name: 'Gray',        cost: 10,   gain: 1,   color: 0x9aa0a8, glow: 0 },
   { name: 'Neon Blue',   cost: 50,   gain: 2,   color: 0x2dd4ff, glow: 0x2dd4ff },
   { name: 'Neon Purple', cost: 400,  gain: 5,   color: 0xb44bff, glow: 0xb44bff },
-  { name: 'Golden',      cost: 5000, gain: 10,  color: 0xffc933, glow: 0xffc933 }
+  { name: 'Golden',      cost: 5000, gain: 10,  color: 0xffc933, glow: 0xffc933 },
+  { name: 'Diamond',     cost: 50000,   gain: 50,   color: 0xbff6ff, glow: 0x5ad8ff },
+  { name: 'Rainbow',     cost: 500000,  gain: 250,  color: 0xff4fd8, glow: 0xff4fd8 },
+  { name: 'Galaxy',      cost: 5000000, gain: 1000, color: 0x5a2ad0, glow: 0x7a3aff }
 ];
 function paint(list, tier) {
   list.forEach(m => {
@@ -835,20 +928,24 @@ const ANIMALS = [
   ['Snail', 'Snake', 'Turtle', 'Horse', 'Cheetah', 'Wolf'],
   ['Penguin', 'Seal', 'Sea Lion', 'Husky', 'Walrus', 'Polar Bear'],
   ['Lizard', 'Fennec Fox', 'Camel', 'Hyena', 'Scorpion', 'Cobra'],
-  ['Fire Salamander', 'Bat', 'Gorilla', 'Baby Dragon', 'Phoenix', 'Fire Dragon']
+  ['Fire Salamander', 'Bat', 'Gorilla', 'Baby Dragon', 'Phoenix', 'Fire Dragon'],
+  ['Moon Bunny', 'Star Cat', 'Alien', 'Comet Fox', 'Nebula Whale', 'Unicorn']
 ];
 // درآمد پایه در ثانیه (اندازه کوچک)
 const ANIMAL_INCOME = [
   [2, 3, 3, 10, 20, 100],
   [500, 600, 700, 1000, 1200, 2000],
   [1500, 1600, 1800, 2200, 2500, 3000],
-  [1800, 1900, 2000, 2400, 2600, 3600]
+  [1800, 1900, 2000, 2400, 2600, 3600],
+  [4000, 4500, 5000, 6000, 7500, 10000]
 ];
 const ZONE_ANIMAL_COLOR = [0xb08968, 0xe8f1f8, 0xd9a95a, 0xd45a3a];
 // غذاها: چند درصد از گرسنگی کم می‌کنند و قیمت (غذای ۱ رایگان است، ۱۰ بار در روز)
 const FOOD = [
-  { points: 10, cost: 0 }, { points: 20, cost: 10 }, { points: 30, cost: 20 },
-  { points: 40, cost: 40 }, { points: 50, cost: 50 }
+  { name: '🍞 Bread',         points: 1,  cost: 0 },     { name: '🥕 Carrot',     points: 2,  cost: 10 },
+  { name: '🍖 Meat',          points: 3,  cost: 20 },    { name: '🐟 Fish',       points: 4,  cost: 40 },
+  { name: '🍗 Chicken',       points: 5,  cost: 50 },    { name: '🦴 Gold Bone',  points: 8,  cost: 500 },
+  { name: '🎂 Magic Cake',    points: 12, cost: 3000 },  { name: '🌈 Rainbow Feast', points: 20, cost: 20000 }
 ];
 
 function pickWeighted(list, rand = Math.random) {
@@ -863,7 +960,7 @@ function petName(p) { return ANIMALS[p.zone][p.r] + ' (' + SIZES[p.s].name + ')'
 function incomeOf(p) { return ANIMAL_INCOME[p.zone][p.r] * SIZES[p.s].mult; }
 // حیوان گران‌تر دیرتر گرسنه می‌شود: حدود ۱۵ تا ۲۳ دقیقه تا پر شدن
 function hungerRate(p) {
-  return 100 / (900 * (1 + 0.15 * Math.log10(ANIMAL_INCOME[p.zone][p.r])));
+  return 0.5 * 100 / (900 * (1 + 0.15 * Math.log10(ANIMAL_INCOME[p.zone][p.r])));
 }
 
 // ===== ذخیره‌سازی (روی همین گوشی) =====
@@ -893,67 +990,147 @@ function applyLook() {
 // چون stickMesh بعداً ساخته می‌شود، اینجا فقط بدن را می‌سازیم
 setPlayerBody(SAVE.look);
 
-function applyEquipLook() {
-  paint(eqT, TIERS[SAVE.upT]);
-  paint(eqP, TIERS[SAVE.upB]);
-  crownT.visible = SAVE.upT >= 4;
-  crownP.visible = SAVE.upB >= 4;
+// ===== حیاط هر بازیکن =====
+const signTex = name => textBoard([name + "'s", 'HOUSE'], 512, 220, '#7a3b00', 90);
+const yardView = yards.map((y, i) => {
+  const sign = new THREE.Sprite(new THREE.SpriteMaterial({ depthWrite: false }));
+  sign.scale.set(6.5, 2.8, 1);
+  sign.position.set(y.HOUSE.x, 9.9, y.HOUSE.z - 1);
+  sign.visible = false;
+  const stuff = new THREE.Group();
+  scene.add(sign, stuff);
+  return { sign, stuff, key: '', rainbow: [], pet: null };
+});
+function dressYard(i, o, t) {
+  const v = yardView[i], y = yards[i];
+  const key = o ? JSON.stringify([o.name, o.upT, o.upB, o.eggs.map(e => e && [e.zone, e.r, e.s]), o.pet && [o.pet.zone, o.pet.r, o.pet.s]]) : '';
+  if (key !== v.key) {
+    v.key = key;
+    v.stuff.clear();
+    v.pet = null;
+    v.sign.visible = !!o;
+    const upT = o ? o.upT : 0, upB = o ? o.upB : 0;
+    paint(y.eqT, TIERS[upT]); paint(y.eqP, TIERS[upB]);
+    v.rainbow = (upT === 6 ? y.eqT : []).concat(upB === 6 ? y.eqP : []);
+    if (!o) return;
+    if (v.sign.material.map) v.sign.material.map.dispose();
+    v.sign.material.map = signTex(o.name);
+    v.sign.material.needsUpdate = true;
+    [[y.TR, upT, 3.4], [y.PU, upB, 5.8]].forEach(([at, lv, h]) => {
+      const glow = new THREE.MeshBasicMaterial({ color: TIERS[lv].color });
+      const add = (geo, x, yy, z, rx) => { const m = new THREE.Mesh(geo, glow); m.position.set(at.x + x, yy, at.z + z); m.rotation.x = rx || 0; v.stuff.add(m); return m; };
+      if (lv >= 2) add(G.crystal, 0, h, -1.5).scale.set(0.35, 0.55, 0.35);
+      if (lv >= 4) [-0.7, 0.7].forEach(x => add(G.crystal, x, h - 0.3, -1.5).scale.set(0.22, 0.35, 0.22));
+      if (lv >= 5) add(new THREE.TorusGeometry(2, 0.12, 6, 30, Math.PI), 0, 0.6, 3);
+      if (lv >= 6) add(new THREE.TorusGeometry(1.1, 0.07, 6, 30), 0, h, -1.5);
+      if (lv >= 7) { add(new THREE.TorusGeometry(2, 0.1, 6, 40), 0, 0.7, 0, Math.PI / 2); for (let k = 0; k < 6; k++) add(G.crystal, Math.cos(k) * 2, h + Math.sin(k), Math.sin(k) * 2 - 1).scale.setScalar(0.18); }
+    });
+    o.eggs.forEach((e, k) => {
+      if (!e) return;
+      const m = makeEgg(RARITY[e.r], SIZES[e.s], e.zone);
+      m.position.set(y.pads[k].x, FLOOR_Y + 0.25, y.pads[k].z);
+      v.stuff.add(m);
+    });
+    if (o.pet) {
+      v.pet = makePet(o.pet.zone * 6 + o.pet.r);
+      v.pet.scale.setScalar(0.7);
+      shadows(v.pet);
+      v.pet.position.set(y.HOUSE.x, FLOOR_Y, y.HOUSE.z + 4.2);
+      v.stuff.add(v.pet);
+    }
+  }
+  if (v.pet) v.pet.position.y = FLOOR_Y + (o.mine && SAVE.hunger >= 100 ? 0 : Math.abs(Math.sin(t * 3 + i)) * 0.15);
+  v.rainbow.forEach(m => { m.material.color.setHSL((t * 0.2) % 1, 0.9, 0.55); m.material.emissive.copy(m.material.color); });
 }
-applyEquipLook();
 
-// ===== مدل تخم =====
+// ===== مدل تخم: هر منطقه شکل خودش را دارد و هر چه کمیاب‌تر، خفن‌تر =====
 const eggTexCache = {};
-function eggTex(r) {
+function eggTex(r, zi) {
   const hex = c => '#' + c.toString(16).padStart(6, '0');
-  return eggTexCache[r.name] || (eggTexCache[r.name] = canvasTex(128, (g, s) => {
-    g.fillStyle = hex(r.color); g.fillRect(0, 0, s, s);
-    g.fillStyle = r.name === 'Common' ? '#c9b98f' : hex(r.ring);
-    for (let i = 0; i < 22; i++) {
-      g.beginPath(); g.arc(rnd(8, s - 8), rnd(8, s - 8), rnd(3, 9), 0, 7); g.fill();
+  return eggTexCache[r.name + zi] || (eggTexCache[r.name + zi] = canvasTex(256, (g, s) => {
+    const ri = RARITY.indexOf(r);
+    const gr = g.createLinearGradient(0, 0, 0, s);
+    gr.addColorStop(0, hex(r.color)); gr.addColorStop(1, ri === 5 ? '#000000' : ['#5f8f3a', '#9fdcff', '#d9a55a', '#5a1a10', '#2a1660'][zi]);
+    g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    const c = ri === 0 ? ['#3f7a2a', '#ffffff', '#a8712f', '#ff6a1f', '#9ff3ff'][zi] : hex(r.ring);
+    g.fillStyle = c; g.strokeStyle = c; g.lineWidth = 6;
+    for (let i = 0; i < 14 + ri * 4; i++) {
+      const x = rnd(10, s - 10), y = rnd(20, s - 20), k = rnd(7, 15);
+      g.beginPath();
+      if (zi === 0) { g.ellipse(x, y, k, k * 0.45, rnd(0, 3), 0, 7); g.fill(); }
+      else if (zi === 1) { for (let a = 0; a < 3; a++) { g.moveTo(x - Math.cos(a) * k, y - Math.sin(a) * k); g.lineTo(x + Math.cos(a) * k, y + Math.sin(a) * k); } g.lineWidth = 3; g.stroke(); }
+      else if (zi === 2) { g.moveTo(x, y - k); g.lineTo(x + k, y + k); g.lineTo(x - k, y + k); g.fill(); }
+      else if (zi === 3) { g.moveTo(x, y); for (let a = 0; a < 4; a++) g.lineTo(x + rnd(-24, 24), y + a * 11); g.lineWidth = 4; g.stroke(); }
+      else { for (let a = 0; a < 10; a++) { const q = a % 2 ? k * 0.4 : k; g.lineTo(x + Math.sin(a * 0.628) * q, y - Math.cos(a * 0.628) * q); } g.fill(); }
     }
   }));
 }
-function makeEgg(r, s) {
+const EG = {
+  egg: new THREE.SphereGeometry(0.6, 24, 18), ball: new THREE.SphereGeometry(0.1, 8, 6),
+  cone: new THREE.ConeGeometry(0.13, 0.5, 6), crystal: new THREE.OctahedronGeometry(0.2),
+  ring: new THREE.TorusGeometry(0.5, 0.045, 6, 28), base: new THREE.TorusGeometry(0.75, 0.07, 6, 24),
+  rock: new THREE.DodecahedronGeometry(0.18), beam: new THREE.CylinderGeometry(0.35, 0.7, 6, 12, 1, true)
+};
+function makeEgg(r, s, zi) {
+  zi = zi || 0;
+  const ri = RARITY.indexOf(r);
   const g = new THREE.Group();
-  const e = new THREE.Mesh(
-    new THREE.SphereGeometry(0.6, 20, 16),
-    new THREE.MeshPhongMaterial({ map: eggTex(r), shininess: 90, specular: 0x777777,
-                                  emissive: r.color, emissiveIntensity: r.name === 'Common' ? 0.05 : 0.2 })
-  );
-  e.scale.set(0.8, 1, 0.8);
-  e.position.y = 0.6;
+  const add = (geo, color, x, y, z, sx, sy, sz, glow, parent) => {
+    const m = new THREE.Mesh(geo, glow ? new THREE.MeshBasicMaterial({ color }) : mat(color, { flatShading: true, shininess: 40 }));
+    m.position.set(x, y, z); m.scale.set(sx || 1, sy || 1, sz || 1);
+    (parent || g).add(m);
+    return m;
+  };
+  const e = new THREE.Mesh(EG.egg, new THREE.MeshPhongMaterial({ map: eggTex(r, zi), shininess: 90, specular: 0x777777,
+    emissive: r.color, emissiveIntensity: ri === 0 ? 0.05 : 0.15 }));
+  const shape = [[0.8, 1, 0.8], [0.74, 1.12, 0.74], [0.9, 0.95, 0.9], [0.84, 1.05, 0.84], [0.82, 1.02, 0.82]][zi];
+  e.scale.set(shape[0], shape[1], shape[2]);
+  e.position.y = 0.68;
   e.castShadow = true;
   g.add(e);
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.75, 0.07, 6, 24),
-    new THREE.MeshBasicMaterial({ color: r.ring })
-  );
-  ring.rotation.x = Math.PI / 2;
-  ring.position.y = 0.05;
-  g.add(ring);
-  if (r.name !== 'Common' && r.name !== 'Rare') {   // ستون نور برای تخم‌های کمیاب
-    const beam = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.35, 0.7, 6, 12, 1, true),
-      new THREE.MeshBasicMaterial({ color: r.ring, transparent: true, opacity: 0.22,
-                                    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
-    );
+  add(EG.base, r.ring, 0, 0.05, 0, 1, 1, 1, true).rotation.x = Math.PI / 2;
+  const n = 5 + ri;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, x = Math.cos(a), z = Math.sin(a);
+    if (zi === 0) {
+      const leaf = add(EG.ball, i % 2 ? 0x3fae4a : 0x6fce4a, x * 0.52, 0.18, z * 0.52, 3.4, 0.6, 1.6);
+      leaf.rotation.set(0, -a, 0.6);
+      if (ri >= 2 && i % 2) add(EG.ball, [0xff6fb5, 0xffe14d][i % 4 >> 1], x * 0.68, 0.3, z * 0.68, 1.2, 1.2, 1.2);
+    } else if (zi === 1) {
+      const c = add(EG.crystal, 0xaeeaff, x * 0.55, 0.28, z * 0.55, 0.7, 1.4 + (i % 3) * 0.5 + ri * 0.15, 0.7);
+      c.rotation.set(z * 0.45, 0, -x * 0.45);
+    } else if (zi === 2) {
+      add(EG.cone, 0xe8b84a, x * 0.55, 0.2, z * 0.55, 1.1, 0.8, 1.1);
+      if (ri >= 1) add(EG.ball, r.ring, x * 0.47, 0.7, z * 0.47, 0.6, 0.8, 0.6, true);
+    } else if (zi === 3) {
+      add(EG.rock, i % 2 ? 0x3a2325 : 0x5a2a20, x * 0.55, 0.16, z * 0.55);
+      const f = add(EG.cone, i % 2 ? 0xff5a14 : 0xffc933, x * 0.58, 0.45, z * 0.58, 0.6, 0.5 + ri * 0.2, 0.6, true);
+      f.rotation.set(z * 0.3, 0, -x * 0.3);
+    } else {
+      add(EG.crystal, i % 2 ? 0x8a5cff : 0x6ffcff, x * 0.66, 0.25 + (i % 3) * 0.12, z * 0.66, 0.6, 1, 0.6, true);
+    }
+  }
+  if (zi === 2) [0.45, 0.95].forEach(y => add(EG.ring, 0xffc933, 0, y, 0, 1, 1, 1).rotation.x = Math.PI / 2);
+  if (zi === 4) [0.5, -0.6].forEach(tilt => { add(EG.ring, r.ring, 0, 0.7, 0, 1.5, 1.5, 1, true).rotation.set(Math.PI / 2 + tilt, 0, 0); });
+  if (ri >= 3) {   // تاج
+    const c = [0x6fce4a, 0xdff6ff, 0xffc933, 0x2a1010, 0xff6fe0][zi];
+    [-1, 0, 1].forEach(k => { const h = add(EG.cone, ri >= 4 ? r.ring : c, k * 0.22, 1.38 - Math.abs(k) * 0.1, 0, 0.8, k ? 0.7 : 1.1, 0.8); h.rotation.z = -k * 0.45; });
+  }
+  if (ri >= 4) {   // بال
+    [-1, 1].forEach(k => [0, 1, 2].forEach(i => { const w = add(EG.ball, ri === 5 ? 0xffd400 : 0xffffff, k * (0.66 + i * 0.14), 0.95 - i * 0.1, -0.1, 1.2, 3.4 - i * 0.7, 0.4); w.rotation.z = -k * (0.7 + i * 0.25); }));
+  }
+  if (ri >= 2) {
+    const orbit = new THREE.Group();
+    for (let i = 0; i < ri * 2; i++) { const a = i * 6.283 / (ri * 2); add(EG.crystal, r.ring, Math.cos(a) * 1, 0.5 + (i % 3) * 0.35, Math.sin(a) * 1, 0.4, 0.55, 0.4, true, orbit); }
+    g.add(orbit);
+    g.userData.orbit = orbit;
+    const beam = new THREE.Mesh(EG.beam, new THREE.MeshBasicMaterial({ color: r.ring, transparent: true, opacity: 0.2,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     beam.position.y = 3;
     g.add(beam);
   }
   g.scale.setScalar(s.scale);
   return g;
-}
-
-let homeModel = null;
-function refreshHomeModel() {
-  if (homeModel) { scene.remove(homeModel); homeModel = null; }
-  if (SAVE.home) {
-    homeModel = makePet(SAVE.home.zone * 6 + SAVE.home.r);
-    homeModel.scale.setScalar(0.7);
-    shadows(homeModel);
-    homeModel.position.set(HOUSE.x, FLOOR_Y, HOUSE.z + 4.2);
-    scene.add(homeModel);
-  }
 }
 
 // ===== مدل‌های سه‌بعدی حیوان‌ها (ساخته شده با کره و مکعب) =====
@@ -1290,12 +1467,71 @@ function bigfoot(g) {
   face(g, 3.95, 0.6, 0.24, 0.16);
 }
 
+function legs4(g, c, w, h, z) { [[-w, z], [w, z], [-w, -z], [w, -z]].forEach(p => P(g, bx(0.24, h, 0.24), c, p[0], h / 2, p[1])); }
+function moonbunny(g) {
+  const c = 0xd9dcff;
+  P(g, sp(0.7), c, 0, 0.9, -0.1, 1, 0.95, 1.1); P(g, sp(0.55), c, 0, 1.7, 0.45);
+  [-0.22, 0.22].forEach(x => { P(g, sp(0.2), c, x, 2.55, 0.35, 0.8, 2.8, 0.5); P(g, sp(0.11), 0xff9fd0, x, 2.55, 0.45, 0.8, 3.4, 0.3); });
+  P(g, sp(0.26), 0xffffff, 0, 0.9, -0.95); P(g, tr(0.28, 0.07), 0xffe066, 0, 1.0, 0.72, 1, 1, 1, 0, 0, 2.2);
+  legs4(g, c, 0.35, 0.4, 0.45); face(g, 1.8, 0.95, 0.22, 0.15);
+}
+function starcat(g) {
+  const c = 0x3b2a7a;
+  P(g, sp(0.6), c, 0, 1.0, 0, 0.85, 0.85, 1.4); P(g, sp(0.55), c, 0, 1.6, 0.85);
+  [-0.32, 0.32].forEach(x => P(g, cn(0.2, 0.45), c, x, 2.15, 0.8));
+  [[0, 1.55, -0.2], [0.45, 1.1, 0.2], [-0.45, 1.0, -0.4], [0, 2.1, 1.0]].forEach(p => P(g, new THREE.OctahedronGeometry(0.15), 0xffe066, p[0], p[1], p[2]));
+  P(g, bx(0.18, 1.2, 0.18), c, 0, 1.5, -0.95, 1, 1, 1, -0.5, 0, 0); P(g, new THREE.OctahedronGeometry(0.28), 0xffe066, 0, 2.15, -1.3);
+  legs4(g, c, 0.3, 0.65, 0.55); face(g, 1.7, 1.33, 0.22, 0.15);
+}
+function alien(g) {
+  const c = 0x6fe07a;
+  P(g, sp(0.55), c, 0, 0.9, 0, 0.8, 1.1, 0.7); P(g, sp(0.8), c, 0, 2.0, 0.1, 1.1, 0.95, 0.9);
+  [-0.4, 0.4].forEach(x => { P(g, cy(0.05, 0.05, 0.6), c, x, 2.85, 0, 1, 1, 1, 0, 0, -x); P(g, sp(0.14), 0xff6fe0, x * 1.3, 3.15, 0); });
+  [-0.6, 0.6].forEach(x => P(g, bx(0.16, 0.8, 0.16), c, x, 0.95, 0, 1, 1, 1, 0, 0, x));
+  [-0.25, 0.25].forEach(x => P(g, bx(0.24, 0.45, 0.35), 0x2a8a4a, x, 0.22, 0.05));
+  face(g, 2.1, 0.8, 0.3, 0.2);
+}
+function cometfox(g) {
+  const c = 0x3fc8ff;
+  P(g, sp(0.55), c, 0, 0.9, 0, 0.8, 0.75, 1.4); P(g, sp(0.48), c, 0, 1.35, 0.85);
+  P(g, cn(0.2, 0.35), 0xffffff, 0, 1.2, 1.38, 1, 1, 1, 1.5708, 0, 0);
+  [-0.3, 0.3].forEach(x => P(g, cn(0.22, 0.7), c, x, 1.95, 0.75, 1, 1, 0.5));
+  [0, 1, 2, 3].forEach(i => P(g, sp(0.45 - i * 0.08), [0xffffff, 0x9ff3ff, 0xffe066, 0xff8a1f][i], 0, 1.1 + i * 0.22, -1.0 - i * 0.45));
+  legs4(g, 0x1f6fd6, 0.26, 0.65, 0.5); face(g, 1.48, 1.25, 0.2, 0.14);
+}
+function nebulawhale(g) {
+  const c = 0x7a4fd0;
+  P(g, sp(1), c, 0, 1.4, 0, 1, 0.85, 1.55); P(g, sp(0.85), 0xe6c9ff, 0, 1.15, 0.3, 0.95, 0.7, 1.3);
+  [-1.1, 1.1].forEach(x => P(g, sp(0.45), c, x, 1.0, 0.2, 1.2, 0.2, 0.7, 0, 0, x * 0.35));
+  P(g, sp(0.35), c, 0, 1.7, -1.75, 0.8, 0.8, 1.8, 0.4, 0, 0);
+  [-0.5, 0.5].forEach(x => P(g, sp(0.45), c, x, 2.15, -2.3, 1.2, 0.2, 0.7, 0, x, 0));
+  [0, 1, 2, 3, 4].forEach(i => P(g, new THREE.OctahedronGeometry(0.14), 0xffe066, Math.sin(i * 2) * 0.55, 2.2, 0.7 - i * 0.35));
+  [0, 1, 2].forEach(i => P(g, sp(0.14 + i * 0.05), 0x9ff3ff, (i - 1) * 0.2, 2.65 + i * 0.2, 0.3));
+  face(g, 1.65, 1.45, 0.45, 0.17);
+}
+function unicorn(g) {
+  horse(g);
+  g.children.forEach(m => { if (m.material === _m(0x8b5a2b)) m.material = _m(0xffffff); else if (m.material === _m(0x3b2412)) m.material = _m(0xff6fe0); });
+  P(g, cn(0.13, 0.9), 0xffd21f, 0, 3.4, 1.5, 1, 1, 1, 0.4, 0, 0);
+  [-1, 1].forEach(s => [0, 1, 2].forEach(i => P(g, sp(0.3), [0x9ff3ff, 0xb583ff, 0xff9fd0][i], s * (0.9 + i * 0.4), 2.0 + i * 0.22, -0.2, 1.4, 0.25, 0.8, 0, 0, s * 0.5)));
+}
+function titan(g) {
+  const c = 0x2a1b5e, d = 0x6d3fd0;
+  P(g, sp(1), c, 0, 2.3, 0, 1.05, 1.25, 0.85);
+  P(g, sp(0.62), d, 0, 3.8, 0.1);
+  [-0.4, 0.4].forEach(x => P(g, cn(0.16, 0.8), 0xffc933, x, 4.45, 0, 1, 1, 1, 0, 0, -x));
+  [-1.3, 1.3].forEach(x => { P(g, bx(0.55, 2.2, 0.55), c, x, 2.0, 0.1); P(g, sp(0.5), d, x, 0.85, 0.15); });
+  [-0.5, 0.5].forEach(x => { P(g, bx(0.7, 1.4, 0.7), c, x, 0.7, 0); P(g, bx(0.85, 0.3, 1.2), 0xffc933, x, 0.15, 0.25); });
+  face(g, 3.9, 0.66, 0.24, 0.16);
+}
+
 // ترتیب مثل لیست ANIMALS: جنگل، یخ، صحرا، آتشفشان (هر کدام از Common تا Secret)
 const PET_BUILDERS = [
   snail, snake, turtle, horse, cheetah, wolf,
   penguin, seal, sealion, husky, walrus, polarbear,
   lizard, fox, camel, hyena, scorpion, cobra,
-  salamander, bat, gorilla, babydragon, phoenix, firedragon
+  salamander, bat, gorilla, babydragon, phoenix, firedragon,
+  moonbunny, starcat, alien, cometfox, nebulawhale, unicorn
 ];
 function makePet(a) {
   const g = new THREE.Group();
@@ -1305,10 +1541,10 @@ function makePet(a) {
 
 
 // ===== وزن تخم: قدرت و سرعت لازم برای برداشتن (ردیف = اندازه، ستون = منطقه) =====
-const STR_NEED = [[1, 500, 2000, 3000], [2, 750, 3000, 4500], [3, 1250, 5000, 7500],
-                  [4, 2000, 8000, 12000], [5, 2500, 10000, 15000]];
-const SPD_NEED = [[1, 500, 2000, 6000], [2, 750, 3000, 9000], [3, 1250, 5000, 15000],
-                  [4, 2000, 8000, 24000], [5, 2500, 10000, 30000]];
+const STR_NEED = [[1, 500, 2000, 3000, 20000], [2, 750, 3000, 4500, 30000], [3, 1250, 5000, 7500, 45000],
+                  [4, 2000, 8000, 12000, 70000], [5, 2500, 10000, 15000, 100000]];
+const SPD_NEED = [[1, 500, 2000, 6000, 15000], [2, 750, 3000, 9000, 25000], [3, 1250, 5000, 15000, 40000],
+                  [4, 2000, 8000, 24000, 60000], [5, 2500, 10000, 30000, 90000]];
 function requirement(egg) {
   return { str: STR_NEED[egg.s][egg.zone], speed: SPD_NEED[egg.s][egg.zone] };
 }
@@ -1317,23 +1553,18 @@ function playerSpeed() { return 10 + 4 * SAVE.speed / (SAVE.speed + 150); }
 // نگهبان کمی کندتر از بازیکن تمرین‌کرده و تندتر از تازه‌کار است
 const GUARD_SPEED = 11.2;
 
-// ===== نگهبان‌ها: گرگ بزرگ، بیگ‌فوت، عقرب بزرگ، اژدهای بالدار =====
+// ===== نگهبان‌ها =====
 const GUARD_INFO = [
-  { name: 'Big Wolf',       color: 0x6b6f78 },
-  { name: 'Bigfoot',        color: 0xe9eef5 },
-  { name: 'Giant Scorpion', color: 0xb5651d },
-  { name: 'Winged Dragon',  color: 0xc0392b }
+  { name: 'Big Wolf' }, { name: 'Bigfoot' }, { name: 'Giant Scorpion' },
+  { name: 'Winged Dragon' }, { name: 'Galaxy Titan' }
 ];
-const GUARD_BUILD = [wolf, bigfoot, scorpion, firedragon];
-const GUARD_SCALE = [2.4, 1.3, 2.4, 2];
-// دست، پا، دم و بال را جدا می‌کنیم تا بتوانند حرکت کنند
+const GUARD_BUILD = [wolf, bigfoot, scorpion, firedragon, titan];
+const GUARD_SCALE = [2.4, 1.3, 2.4, 2, 1.5];
 function joint(g, px, py, pz, test) {
   const j = new THREE.Group();
   j.position.set(px, py, pz);
   g.children.filter(m => m.isMesh && test(m.position, m.geometry)).forEach(m => {
-    g.remove(m);
-    m.position.sub(j.position);
-    j.add(m);
+    g.remove(m); m.position.sub(j.position); j.add(m);
   });
   g.add(j);
   return j;
@@ -1346,7 +1577,7 @@ function rigGuard(g, zi) {
       rig.legs.push(joint(g, x, 0.9, z, (p, geo) => isBox(geo) && p.x === x && p.z === z && p.y === 0.45)));
     rig.tail = joint(g, 0, 1.3, -1.0, p => p.z < -1.2);
     rig.head = joint(g, 0, 1.5, 0.7, p => p.z >= 0.9 && p.y > 1.4);
-  } else if (zi === 1) {
+  } else if (zi === 1 || zi === 4) {
     [-0.5, 0.5].forEach(x => rig.legs.push(joint(g, x, 1.4, 0, p => p.x === x && p.y < 1)));
     [-1.3, 1.3].forEach(x => rig.arms.push(joint(g, x, 3.0, 0.1, p => p.x === x)));
     rig.head = joint(g, 0, 3.3, 0, p => p.y > 3.4);
@@ -1364,6 +1595,72 @@ function rigGuard(g, zi) {
   }
   return rig;
 }
+// جزئیات بیشتر برای نگهبان‌ها (زره، تیغ، دندان، شاخ، چنگال)
+const glowM = c => new THREE.MeshBasicMaterial({ color: c });
+function armorGuard(g, rig, zi) {
+  // مختصات به حالت اصلی داده می‌شود و خودش به مفصل وصل می‌شود
+  const A = (parent, geo, c, x, y, z, sx, sy, sz, rx, ry, rz) => {
+    const o = parent || g;
+    const off = parent ? parent.position : { x: 0, y: 0, z: 0 };
+    return P(o, geo, c, x - off.x, y - off.y, z - off.z, sx, sy, sz, rx, ry, rz);
+  };
+  const H = rig.head;
+  if (zi === 0) {
+    A(null, tr(0.46, 0.09), 0x7a1010, 0, 1.68, 0.82, 1, 1, 1, 0.5);
+    for (let i = 0; i < 8; i++) { const a = i * 0.785; A(null, cn(0.08, 0.26), 0xdddddd, Math.cos(a) * 0.52, 1.68 + Math.sin(a) * 0.46, 0.82 - Math.sin(a) * 0.2, 1, 1, 1, 0, 0, a - 1.57); }
+    for (let i = 0; i < 6; i++) A(null, cn(0.13, 0.5), 0x3a3d46, 0, 1.95 - i * 0.02, 0.4 - i * 0.3, 1, 1, 1, -0.5);
+    [-0.15, -0.06, 0.06, 0.15].forEach(x => A(H, cn(0.04, 0.2), 0xffffff, x, 1.45, 1.9, 1, 1, 1, Math.PI));
+    [-0.28, 0.28].forEach(x => A(H, cn(0.08, 0.28), 0xd98a9a, x, 2.32, 1.08));
+    A(H, bx(0.06, 0.4, 0.06), 0x5a0d0d, 0.22, 2.0, 1.6, 1, 1, 1, 0, 0, 0.5);
+    rig.legs.forEach(l => [-0.08, 0.08].forEach(x => P(l, cn(0.05, 0.2), 0xffffff, x, -0.83, 0.17, 1, 1, 1, 1.57)));
+  } else if (zi === 1) {
+    [-0.35, 0.35].forEach(x => A(H, cn(0.14, 0.75), 0x9fe4ff, x * 1.2, 4.45, 0.1, 1, 1, 1, 0, 0, -x * 1.5));
+    [-0.14, 0.14].forEach(x => A(H, cn(0.07, 0.25), 0xffffff, x, 3.47, 0.65, 1, 1, 1, Math.PI));
+    [-0.95, 0.95].forEach(x => [0, 1, 2].forEach(i => A(null, cn(0.17, 0.8 - i * 0.15), new THREE.MeshPhongMaterial({ color: 0x8fe0ff, emissive: 0x1b6f99, flatShading: true }), x + i * 0.12 * Math.sign(x), 3.25 - i * 0.1, -0.2 - i * 0.2, 1, 1, 1, -0.3, 0, -x * 0.5)));
+    A(null, tr(0.78, 0.17), 0x6b4423, 0, 1.45, 0, 1, 0.82, 1, 1.57);
+    A(null, bx(0.45, 0.35, 0.12), 0xffc933, 0, 1.45, 0.78);
+    const arm = rig.arms[1];
+    P(arm, cy(0.16, 0.24, 2), 0x6b4423, 0.25, -2.2, 0.7, 1, 1, 1, 1.1);
+    P(arm, sp(0.55), 0x8fe0ff, 0.25, -1.75, 1.6);
+    [0, 1, 2, 3, 4].forEach(i => P(arm, cn(0.12, 0.45), 0xffffff, 0.25 + Math.cos(i * 1.26) * 0.55, -1.75 + Math.sin(i * 1.26) * 0.55, 1.6, 1, 1, 1, 0, 0, i * 1.26 - 1.57));
+  } else if (zi === 2) {
+    for (let i = 0; i < 4; i++) {
+      A(null, sp(0.62 - i * 0.06), i % 2 ? 0x8a3a12 : 0xc4621c, 0, 0.78 - i * 0.02, 0.45 - i * 0.32, 1.05, 0.45, 0.42);
+      [-0.35, 0, 0.35].forEach(x => A(null, cn(0.07, 0.28), 0xffd24a, x, 1.08 - Math.abs(x) * 0.3, 0.45 - i * 0.32));
+    }
+    [-0.14, 0.14].forEach(x => A(null, cn(0.07, 0.3), 0xfff1c9, x, 0.62, 1.05, 1, 1, 1, 2.5));
+    A(rig.tail, sp(0.2), glowM(0x9dff3a), 0, 1.3, 0.02);
+    rig.claws.forEach((c, i) => [-0.12, 0.12].forEach(x => P(c, cn(0.08, 0.35), 0xffd24a, (i ? 0.05 : -0.05) + x, 0, 1.55, 1, 1, 1, 1.57)));
+  } else if (zi === 3) {
+    for (let i = 0; i < 5; i++) A(null, sp(0.3), glowM(i % 2 ? 0xff7a1a : 0xffc933), 0, 1.0 - i * 0.02, 0.95 - i * 0.22, 1.2, 0.35, 0.5);
+    [-0.32, 0.32].forEach(x => A(H, cn(0.12, 0.9), 0x222222, x * 1.3, 3.45, 1.05, 1, 1, 1, -0.9, 0, -x));
+    [-0.16, -0.06, 0.06, 0.16].forEach(x => A(H, cn(0.05, 0.22), 0xffffff, x, 2.52, 2.25, 1, 1, 1, Math.PI));
+    [-0.1, 0.1].forEach(x => A(H, sp(0.07), glowM(0xffdd33), x, 2.95, 2.32));
+    A(H, cn(0.18, 0.8), new THREE.MeshBasicMaterial({ color: 0xff8a1f, transparent: true, opacity: 0.7 }), 0, 2.7, 2.75, 1, 1, 1, -1.57);
+    for (let i = 0; i < 5; i++) A(rig.tail, cn(0.14, 0.45), 0xffd24a, 0, 1.6 - i * 0.14, -1.6 - i * 0.55);
+    rig.wings.forEach((w, i) => { const s = i ? 1 : -1; [0.6, 1.6, 2.6].forEach(d => P(w, cn(0.09, 0.6), 0xfff1c9, s * d, 0.1 + d * 0.45, 0.6)); });
+  } else {
+    A(null, sp(0.34), glowM(0x6ffcff), 0, 2.4, 0.85);
+    A(null, tr(0.55, 0.08), 0xffc933, 0, 2.4, 0.85);
+    A(H, tr(0.9, 0.07), glowM(0xff6fe0), 0, 4.55, 0, 1, 1, 1, 1.4);
+    [-1.25, 1.25].forEach(x => { A(null, sp(0.6), 0x8a5cff, x, 3.2, 0); A(null, cn(0.18, 0.9), glowM(0x6ffcff), x, 3.95, 0); });
+  }
+}
+function textBoard(lines, w, h, bg, fs) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#ffd45a'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const lh = (h - 30) / lines.length;
+  lines.forEach((l, i) => {
+    g.font = 'bold ' + Math.floor(Math.min(lh * 0.68, fs || w / 13)) + 'px sans-serif';
+    g.fillStyle = i ? '#ffffff' : '#ffe27a';
+    g.fillText(l, w / 2, 16 + lh * (i + 0.5), w - 30);
+  });
+  return new THREE.CanvasTexture(c);
+}
 function labelSprite(text, color) {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
@@ -1376,12 +1673,12 @@ function labelSprite(text, color) {
   return s;
 }
 function makeGuard(zi) {
-  const holder = new THREE.Group();
-  const g = new THREE.Group();
+  const holder = new THREE.Group(), g = new THREE.Group();
   _angry = true;
   GUARD_BUILD[zi](g);
   _angry = false;
   const rig = rigGuard(g, zi);
+  armorGuard(g, rig, zi);
   g.scale.setScalar(GUARD_SCALE[zi]);
   holder.add(g);
   shadows(holder);
@@ -1390,47 +1687,30 @@ function makeGuard(zi) {
 }
 const guards = GUARD_INFO.map((info, zi) => {
   const m = makeGuard(zi);
+  const home = { x: -30, z: ZONES[zi + 1].z0 + 11 };
+  m.holder.position.set(home.x, FLOOR_Y, home.z);
+  // تابلوی قدرت و سرعت لازم
+  const lines = [ZONES[zi + 1].name + ' eggs need', 'Size:  Strength / Speed'].concat(
+    SIZES.map((s, i) => s.name + ':  ' + fmtNum(STR_NEED[i][zi]) + ' / ' + fmtNum(SPD_NEED[i][zi])));
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(9, 6.2), new THREE.MeshBasicMaterial({ map: textBoard(lines, 512, 352, '#1a2433') }));
+  board.position.set(-13, 5, ZONES[zi + 1].z0 + 8);
+  scene.add(board);
+  [-3.8, 3.8].forEach(dx => block(0.45, 3, 0.45, -13 + dx, 1.6, ZONES[zi + 1].z0 + 7.8, 0x6b4423));
   return {
-    zone: zi, mesh: m.holder, body: m.body, rig: m.rig,
-    home: { x: -30, z: ZONES[zi + 1].z0 + 11 },
-    state: 'sleep',   // sleep, chase, fetch (رفتن سراغ تخم), carry (بردن تخم), back
-    egg: null, attack: 0, alert: 0,
+    zone: zi, mesh: m.holder, body: m.body, rig: m.rig, home,
+    state: 'sleep', egg: null, attack: 0, alert: 0, cool: 0, was: 'sleep',
+    tx: home.x, tz: home.z, ry: 0,
     zzz: [0, 1, 2].map(() => labelSprite('Z', '#ffffff')),
     mark: labelSprite('!', '#ffdd22')
   };
 });
-function sleepGuard(g) {
-  g.state = 'sleep';
-  g.egg = null;
-  g.mesh.position.set(g.home.x, FLOOR_Y, g.home.z);
-  g.mesh.rotation.y = 0;
-}
 
-// ===== تخم‌های روی زمین =====
-let eggs = [];
-let carried = null;
-
-function removeEgg(egg) {
-  scene.remove(egg.mesh);
-  eggs = eggs.filter(e => e !== egg);
-}
-// تخم را سر جایش می‌گذارد
-function putHome(egg) {
-  egg.lost = false;
-  egg.held = false;
-  // اگر جای آن با تخم تازه پر شده، تخم قدیمی حذف می‌شود
-  if (eggs.some(e => e !== egg && e !== carried && e.home.x === egg.home.x && e.home.z === egg.home.z)) removeEgg(egg);
-  else egg.mesh.position.set(egg.home.x, FLOOR_Y, egg.home.z);
-}
-function wakeGuard(g) {
-  if (g.egg) { putHome(g.egg); g.egg = null; }
-  g.state = 'chase';
-  g.alert = 1.2;
-}
-
+// ===== دنیای مشترک: یک بازیکن (میزبان) تخم‌ها و نگهبان‌ها را حساب می‌کند =====
 const EGG_RESET = 5 * 60 * 1000;   // ۵ دقیقه
-let eggWave = 0;
-const gotEggs = new Set(), myGot = new Set();
+const NET = { isHost: () => true, send: null, peers: () => [], tell: () => {}, chime: () => {} };
+const world = new Map();           // id -> تخم
+let worldWave = 0, carried = null, announced = 0;
+const mySaved = new Set(), released = new Map();
 function seeded(a) {
   return () => {
     a = a + 0x6D2B79F5 | 0;
@@ -1439,25 +1719,182 @@ function seeded(a) {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
-function spawnEggs() {
-  const wave = Math.floor(Date.now() / EGG_RESET);
-  if (wave !== eggWave) { eggWave = wave; gotEggs.clear(); myGot.clear(); }
+function homeOf(e) {
+  const k = Number(e.id.split('_')[1]) || 0;
+  return { x: -40 + (k % 5) * 5, z: ZONES[e.zone + 1].z0 + 5 };
+}
+function goHome(e) { const h = homeOf(e); e.st = 'nest'; e.by = ''; e.x = h.x; e.z = h.z; }
+function newWave(wave) {
   const rand = seeded(wave * 1009 + (myServer || 0));
-  guards.forEach(g => { if (g.state !== 'chase') sleepGuard(g); });
-  eggs.slice().forEach(egg => { if (egg !== carried) removeEgg(egg); });
-  ZONES.slice(1).forEach((zone, zi) => {
-    for (let i = 0; i < 5; i++) {
-      const r = pickWeighted(RARITY, rand), s = pickWeighted(SIZES, rand);
-      const mesh = makeEgg(r, s);
-      const x = -40 + i * 5, z = zone.z0 + 5;
-      mesh.position.set(x, FLOOR_Y, z);
-      scene.add(mesh);
-      if (myGot.has(zi * 5 + i)) { scene.remove(mesh); continue; }
-      eggs.push({ mesh, k: zi * 5 + i, w: eggWave, zone: zi, r: RARITY.indexOf(r), s: SIZES.indexOf(s), home: { x, z } });
+  Array.from(world.values()).forEach(e => { if (!e.bag) world.delete(e.id); });
+  for (let zi = 0; zi < ZONES.length - 1; zi++) for (let i = 0; i < 5; i++) {
+    const r = pickWeighted(RARITY, rand), s = pickWeighted(SIZES, rand);
+    const e = { id: wave + '_' + (zi * 5 + i), zone: zi, r: RARITY.indexOf(r), s: SIZES.indexOf(s), bag: 0, t: 0 };
+    goHome(e);
+    world.set(e.id, e);
+  }
+  guards.forEach(g => { g.egg = null; g.state = 'sleep'; g.tx = g.home.x; g.tz = g.home.z; g.mesh.position.set(g.home.x, FLOOR_Y, g.home.z); g.mesh.rotation.y = 0; });
+  setWave(wave);
+}
+// وقتی تخم‌ها عوض شوند، هر کس بیرون خط قرمز است به Spawn برمی‌گردد
+function setWave(wave) {
+  if (wave === worldWave) return;
+  const first = !worldWave;
+  worldWave = wave;
+  mySaved.clear(); released.clear();
+  if (first) return;
+  if (player.position.z < RED_LINE_Z) respawn('New eggs! Back to spawn');
+  else showMsg('New eggs!');
+}
+function announceRare() {
+  if (!worldWave || announced === worldWave || !world.size) return;
+  const rare = Array.from(world.values()).filter(e => e.r >= 4 && !e.bag);
+  announced = worldWave;
+  if (!rare.length) return;
+  const text = rare.map(e => '✨ ' + RARITY[e.r].name.toUpperCase() + ' egg spawned in the ' + ZONES[e.zone + 1].name + ' zone!');
+  const b = document.getElementById('banner');
+  b.textContent = text.join('\n');
+  b.style.display = 'block';
+  clearTimeout(announceRare.t);
+  announceRare.t = setTimeout(() => { b.style.display = 'none'; }, 6000);
+  NET.chime();
+}
+// درخواست‌ها را فقط میزبان اجرا می‌کند
+function applyRequest(q, from) {
+  let e = world.get(q.id);
+  if (q.a === 'new') {
+    const d = q.e;
+    if (!e && d && RARITY[d.r] && SIZES[d.s] && ZONES[d.zone + 1])
+      world.set(q.id, { id: q.id, zone: d.zone, r: d.r, s: d.s, bag: 1, st: 'loose', by: '', x: +d.x || 0, z: +d.z || 0, t: 0 });
+    return;
+  }
+  if (!e) return;
+  if (q.a === 'pick') {
+    if ((e.st === 'nest' || e.st === 'loose') && !Array.from(world.values()).some(o => o.st === 'held' && o.by === from)) { e.st = 'held'; e.by = from; }
+  } else if (e.st === 'held' && e.by === from) {
+    if (q.a === 'drop') { e.st = 'loose'; e.by = ''; e.x = +q.x || 0; e.z = +q.z || 0; e.t = 0; }
+    else if (q.a === 'return') goHome(e);
+    else if (q.a === 'save') world.delete(e.id);
+  }
+}
+function request(q) {
+  if (NET.isHost()) applyRequest(q, SAVE.id);
+  else if (NET.send) NET.send(q);
+}
+function walkTo(g, x, z, speed, dt) {
+  const dx = x - g.mesh.position.x, dz = z - g.mesh.position.z;
+  const d = Math.hypot(dx, dz);
+  if (d < 0.01) return 0;
+  g.mesh.rotation.y = Math.atan2(dx, dz);
+  const step = Math.min(d, speed * dt);
+  g.mesh.position.x += dx / d * step;
+  g.mesh.position.z += dz / d * step;
+  return d - step;
+}
+function hostSimulate(dt) {
+  if (Math.floor(Date.now() / EGG_RESET) > worldWave) newWave(Math.floor(Date.now() / EGG_RESET));
+  const who = new Map([[SAVE.id, { x: player.position.x, z: player.position.z }]]);
+  NET.peers().forEach(p => who.set(p.id, p));
+  world.forEach(e => {
+    if (e.st === 'held') {
+      const p = who.get(e.by);
+      if (p) { e.x = p.x; e.z = p.z; }
+      else if (e.bag) { e.st = 'loose'; e.by = ''; e.t = 0; }
+      else goHome(e);
+    } else if (e.st === 'loose') e.t += dt;
+  });
+  guards.forEach(g => {
+    g.cool = Math.max(0, g.cool - dt);
+    const eg = g.egg && world.get(g.egg);
+    if (eg && eg.st === 'guard') {
+      g.state = 'carry';
+      const h = homeOf(eg);
+      if (g.cool <= 0 && walkTo(g, h.x, h.z + 2, 9, dt) < 0.2) { goHome(eg); g.egg = null; g.state = 'back'; }
+      return;
+    }
+    g.egg = null;
+    let target = null, near = 1e9, lost = null;
+    world.forEach(e => {
+      if (e.bag || e.zone !== g.zone) return;
+      if (e.st === 'held' && e.z < RED_LINE_Z) {
+        const d = Math.hypot(e.x - g.mesh.position.x, e.z - g.mesh.position.z);
+        if (d < near) { near = d; target = e; }
+      } else if (e.st === 'loose' && e.t > 8 && e.z < RED_LINE_Z) lost = e;   // ۸ ثانیه فرصت برای بقیه
+    });
+    if (target) {
+      g.state = 'chase';
+      const d = walkTo(g, target.x, target.z, GUARD_SPEED, dt);
+      if (d < 2.2) {
+        const who2 = target.by;
+        const msg = { t: 'ghit', x: target.x - g.mesh.position.x, z: target.z - g.mesh.position.z, g: g.zone };
+        target.st = 'guard'; target.by = ''; g.egg = target.id; g.cool = 0.6;
+        if (who2 === SAVE.id) guardHit(msg); else NET.tell(who2, msg);
+      }
+    } else if (lost) {
+      g.state = 'fetch';
+      if (walkTo(g, lost.x, lost.z, 13, dt) < 2.5) { lost.st = 'guard'; g.egg = lost.id; }
+    } else if (g.state !== 'sleep') {
+      g.state = 'back';
+      if (walkTo(g, g.home.x, g.home.z, 8, dt) < 0.2) { g.state = 'sleep'; g.mesh.rotation.y = 0; }
     }
   });
 }
-spawnEggs();
+function followHost(dt) {
+  const k = Math.min(1, dt * 12);
+  guards.forEach(g => {
+    g.mesh.position.x += (g.tx - g.mesh.position.x) * k;
+    g.mesh.position.z += (g.tz - g.mesh.position.z) * k;
+    g.mesh.rotation.y = g.ry;
+  });
+}
+const eggMeshes = new Map();
+function updateWorldState(dt, t) {
+  if (NET.isHost()) hostSimulate(dt); else followHost(dt);
+  // تخمی که دست من است
+  carried = null;
+  const now = Date.now();
+  world.forEach(e => {
+    if (e.st !== 'held' || e.by !== SAVE.id) return;
+    if (mySaved.has(e.id)) { request({ a: 'save', id: e.id }); return; }
+    if (now - (released.get(e.id) || 0) < 1500) return;
+    carried = e;
+  });
+  // رد شدن از خط قرمز: تخم می‌رود داخل کیف
+  if (carried && player.position.z >= RED_LINE_Z && stun <= 0) {
+    SAVE.bag.push({ zone: carried.zone, r: carried.r, s: carried.s });
+    burst(player.position.x, 2, player.position.z, RARITY[carried.r].ring, 30);
+    mySaved.add(carried.id);
+    request({ a: 'save', id: carried.id });
+    carried = null;
+    save(); updateInvUI();
+    showMsg('Egg saved in your Bag!');
+  }
+  // مدل تخم‌ها
+  world.forEach(e => {
+    let m = eggMeshes.get(e.id);
+    if (!m) { m = makeEgg(RARITY[e.r], SIZES[e.s], e.zone); scene.add(m); eggMeshes.set(e.id, m); }
+    m.visible = !mySaved.has(e.id);
+    let x = e.x, y = FLOOR_Y, z = e.z;
+    if (e.st === 'held') {
+      const who = e.by === SAVE.id ? { x: player.position.x, y: player.position.y, z: player.position.z, ry: player.rotation.y }
+                                   : NET.peers().find(p => p.id === e.by);
+      if (who) { x = who.x + Math.sin(who.ry) * 1.4; y = who.y + 0.4; z = who.z + Math.cos(who.ry) * 1.4; }
+    } else if (e.st === 'guard') {
+      const g = guards[e.zone], a = g.mesh.rotation.y;
+      x = g.mesh.position.x + Math.sin(a) * 4.5; y = 2 + Math.sin(t * 12) * 0.2; z = g.mesh.position.z + Math.cos(a) * 4.5;
+    } else m.rotation.y += 0.01;
+    m.position.set(x, y, z);
+    const o = m.userData.orbit;
+    if (o) o.rotation.y = t * 2;
+  });
+  eggMeshes.forEach((m, id) => { if (!world.has(id)) { scene.remove(m); eggMeshes.delete(id); } });
+  announceRare();
+  guards.forEach(g => {
+    if (g.state === 'chase' && g.was !== 'chase') g.alert = 1.2;
+    g.was = g.state;
+    animateGuard(g, dt, t);
+  });
+}
 
 // ===== تایمر عوض شدن تخم‌ها =====
 const timerEl = document.createElement('div');
@@ -1465,16 +1902,6 @@ timerEl.id = 'eggTimer';
 timerEl.style.cssText = 'position:fixed;top:122px;left:12px;color:#ffe27a;' +
   'font:bold 14px sans-serif;text-shadow:0 2px 4px #000;pointer-events:none';
 document.body.insertBefore(timerEl, document.getElementById('inv'));
-
-// ===== تخم‌های داخل جایگاه =====
-const slotMeshes = [null, null, null];
-SAVE.slots.forEach((s, i) => {
-  if (!s) return;
-  const m = makeEgg(RARITY[s.r], SIZES[s.s]);
-  m.position.set(PADS[i].x, FLOOR_Y + 0.1, PADS[i].z);
-  scene.add(m);
-  slotMeshes[i] = m;
-});
 
 // ===== پیام =====
 const msgEl = document.getElementById('msg');
@@ -1522,9 +1949,6 @@ function hatchFromBag(bagIndex, pad) {
   if (pad < 0) { showMsg('All 3 pads are full'); return; }
   const e = SAVE.bag.splice(bagIndex, 1)[0];
   SAVE.slots[pad] = { zone: e.zone, r: e.r, s: e.s, end: Date.now() + RARITY[e.r].time * 1000 / TIME_SCALE };
-  slotMeshes[pad] = makeEgg(RARITY[e.r], SIZES[e.s]);
-  slotMeshes[pad].position.set(PADS[pad].x, FLOOR_Y + 0.25, PADS[pad].z);
-  scene.add(slotMeshes[pad]);
   save();
   updateInvUI();
   showMsg('Egg placed!');
@@ -1535,7 +1959,13 @@ function updateInvUI() {
   addTitle('Eggs (' + SAVE.bag.length + ')');
   if (!SAVE.bag.length) invList.append('No eggs. Carry one across the red line!');
   SAVE.bag.forEach((e, i) =>
-    addRow(eggLabel(e), RARITY[e.r].ring, 'Hatch', () => hatchFromBag(i, SAVE.slots.findIndex(s => !s))));
+{
+      addRow(ZONES[e.zone + 1].name + ' ' + eggLabel(e), RARITY[e.r].ring, 'Hatch', () => hatchFromBag(i, SAVE.slots.findIndex(s => !s)));
+      const d = document.createElement('button');
+      d.textContent = 'Drop';
+      d.addEventListener('click', () => dropFromBag(i));
+      invList.lastChild.appendChild(d);
+    });
   addTitle('Pets (' + SAVE.inv.length + ')');
   if (!SAVE.inv.length) invList.append('No pets yet. Hatch an egg!');
   for (let i = SAVE.inv.length - 1; i >= 0; i--) {
@@ -1546,11 +1976,21 @@ function updateInvUI() {
 }
 invBtn.addEventListener('click', () => { updateInvUI(); invEl.style.display = 'flex'; });
 
+// تخم را از کیف روی زمین می‌گذارد؛ همه می‌بینند و می‌توانند بردارند
+function dropFromBag(i) {
+  if (training || stun > 0) return;
+  const e = SAVE.bag.splice(i, 1)[0];
+  const a = player.rotation.y;
+  request({ a: 'new', id: 'b' + SAVE.id + Date.now(), e: { zone: e.zone, r: e.r, s: e.s, x: player.position.x + Math.sin(a) * 2, z: player.position.z + Math.cos(a) * 2 } });
+  save(); updateInvUI();
+  invEl.style.display = 'none';
+  showMsg('Egg is on the ground');
+}
+
 function setHome(idx) {
   const pet = SAVE.inv.splice(idx, 1)[0];
   if (SAVE.home) SAVE.inv.push(SAVE.home);
   SAVE.home = pet;
-  refreshHomeModel();
   save();
   updateInvUI();
   updateHomeUI();
@@ -1584,7 +2024,7 @@ function updateHomeUI() {
     homeInfo.textContent = 'No pet at home. Open Bag and tap Home.';
   }
   FOOD.forEach((f, i) => {
-    foodBtns[i].textContent = 'Food ' + (i + 1) + ' (-' + f.points + '%)\n' +
+    foodBtns[i].textContent = f.name + ' (-' + f.points + '%)\n' +
       (f.cost === 0 ? 'Free x' + freeFoodLeft() : '$' + f.cost);
     foodBtns[i].style.whiteSpace = 'pre-line';
   });
@@ -1624,7 +2064,6 @@ function buyUpgrade(kind) {
   if (SAVE.cash < next.cost) { showMsg('Not enough cash'); return; }
   SAVE.cash -= next.cost;
   SAVE[key]++;
-  applyEquipLook();
   save();
   updateGymUI();
   showMsg((kind === 'T' ? 'Treadmill' : 'Pull-up bar') + ' upgraded: ' + next.name);
@@ -1715,19 +2154,26 @@ CODE_GYMS.forEach(cg => {
   cg.tread = { x: tx, z: CODE_Z, gain: cg.gain };
   cg.bar = { x: bx2, z: CODE_Z, gain: cg.gain };
 });
+const GIFTS = {
+  '111111': { text: '$1,000', run: () => { SAVE.cash += 1000; } },
+  '555555': { text: '$100,000', run: () => { SAVE.cash += 100000; } },
+  '333333': { text: '+5,000 Strength and Speed', run: () => { SAVE.str += 5000; SAVE.speed += 5000; } },
+  '777777': { text: 'a Legendary egg', run: () => { SAVE.bag.push({ zone: Math.random() * 5 | 0, r: 3, s: 1 }); } },
+  '999999': { text: 'a Mythical egg', run: () => { SAVE.bag.push({ zone: 4, r: 4, s: 1 }); } },
+  '123456': { text: 'free food again', run: () => { SAVE.food.n = 0; } }
+};
 function redeemCode(text) {
   const code = String(text)
     .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
     .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
     .replace(/\s/g, '');
-  const cg = CODE_GYMS.find(c => c.code === code);
-  if (!cg) { showMsg('Wrong code'); return; }
+  const cg = CODE_GYMS.find(c => c.code === code), gift = GIFTS[code];
+  if (!cg && !gift) { showMsg('Wrong code'); return; }
   if (SAVE.codes.includes(code)) { showMsg('Code already used'); return; }
   SAVE.codes.push(code);
-  cg.group.visible = true;
-  save();
-  updateGymUI();
-  showMsg('Unlocked ' + cg.label + ' gym! It is behind Spawn');
+  if (cg) { cg.group.visible = true; showMsg('Unlocked ' + cg.label + ' gym! It is behind Spawn'); }
+  else { gift.run(); showMsg('🎁 You got ' + gift.text + '!'); }
+  save(); updateInvUI(); updateHomeUI(); updateGymUI();
 }
 let trainSpot = null;   // وسیله‌ای که الان روی آن تمرین می‌کنیم
 
@@ -1791,11 +2237,8 @@ function updateHint() {
 function setPlot(i) {
   stopTraining();
   useYard(i);
-  applyEquipLook();
   TR_TRIGGER = { x: TR.x, z: TR.z + 3.5 };
   PU_TRIGGER = { x: PU.x, z: PU.z + 3.5 };
-  slotMeshes.forEach((m, k) => { if (m) m.position.set(PADS[k].x, FLOOR_Y + 0.25, PADS[k].z); });
-  if (homeModel) homeModel.position.set(HOUSE.x, FLOOR_Y, HOUSE.z + 4.2);
 }
 
 // ===== دکمه برداشتن، گذاشتن =====
@@ -1811,25 +2254,29 @@ function nearFreePad() {
   return -1;
 }
 
+const nearTable = () => Math.hypot(player.position.x - TRADE.x, player.position.z - TRADE.z) < 6;
+function dropCarried() {
+  if (!carried) return;
+  released.set(carried.id, Date.now());
+  const a = player.rotation.y;
+  request({ a: 'drop', id: carried.id, x: player.position.x + Math.sin(a) * 1.4, z: player.position.z + Math.cos(a) * 1.4 });
+  carried = null;
+}
 actBtn.addEventListener('click', () => {
   if (training || stun > 0) return;
   if (carried) {
-    // انداختن تخم: نگهبان آن منطقه می‌آید و سر جایش می‌برد
-    carried.mesh.position.set(player.position.x, FLOOR_Y, player.position.z);
-    carried.lost = true;
-    showMsg('Egg dropped! The ' + GUARD_INFO[carried.zone].name + ' is taking it back');
-    const g = guards[carried.zone];
-    carried = null;
-    if (g.state === 'chase') g.state = 'back';
+    dropCarried();
+    showMsg('Egg dropped! Anyone can take it');
   } else if (nearEgg) {
     const need = requirement(nearEgg);
     if (SAVE.str < need.str || SAVE.speed < need.speed) {
       showMsg('Too heavy! Need Strength ' + fmtNum(need.str) + ' and Speed ' + fmtNum(need.speed));
       return;
     }
-    carried = nearEgg;
-    carried.lost = false;
-    wakeGuard(guards[carried.zone]);
+    released.delete(nearEgg.id);
+    request({ a: 'pick', id: nearEgg.id });
+  } else if (nearTable()) {
+    if (NET.openTrade) NET.openTrade();
   } else if (SAVE.bag.length) {
     const i = nearFreePad();
     if (i >= 0) hatchFromBag(0, i);
@@ -1837,49 +2284,29 @@ actBtn.addEventListener('click', () => {
 });
 
 function updateEggs() {
-  eggs.forEach(egg => { if (egg !== carried) egg.mesh.rotation.y += 0.01; });
   nearEgg = null;
   actBtn.style.background = '#ffc933';
-  if (training || stun > 0) {
-    actBtn.style.display = 'none';
-  }
-  if (!carried && stun <= 0) {
+  if (training || stun > 0) { actBtn.style.display = 'none'; return; }
+  if (!carried) {
     let best = 4;
-    eggs.forEach(egg => {
-      if (egg.held || egg.gone) return;
-      const d = Math.hypot(egg.mesh.position.x - player.position.x,
-                           egg.mesh.position.z - player.position.z);
-      if (d < best) { best = d; nearEgg = egg; }
+    world.forEach(e => {
+      if ((e.st !== 'nest' && e.st !== 'loose') || mySaved.has(e.id)) return;
+      const d = Math.hypot(e.x - player.position.x, e.z - player.position.z);
+      if (d < best) { best = d; nearEgg = e; }
     });
   }
-  if (carried) {
-    const a = player.rotation.y;
-    carried.mesh.position.set(
-      player.position.x + Math.sin(a) * 1.4,
-      FLOOR_Y + 0.4,
-      player.position.z + Math.cos(a) * 1.4
-    );
-  }
-  if (training || stun > 0) return;
-  if (carried) {
-    actBtn.style.display = 'block';
-    actBtn.textContent = 'Drop';
-  } else if (nearEgg) {
-    actBtn.style.display = 'block';
+  let text = '';
+  if (carried) text = 'Drop';
+  else if (nearEgg) {
     const need = requirement(nearEgg);
-    const heavy = SAVE.str < need.str || SAVE.speed < need.speed;
-    if (heavy) {
+    if (SAVE.str < need.str || SAVE.speed < need.speed) {
       actBtn.style.background = '#ff8a80';
-      actBtn.textContent = 'Too heavy\nNeed ' + fmtNum(need.str) + ' / ' + fmtNum(need.speed);
-    } else {
-      actBtn.textContent = 'Pick up\n' + RARITY[nearEgg.r].name + ' ' + SIZES[nearEgg.s].name;
-    }
-  } else if (SAVE.bag.length && nearFreePad() >= 0) {
-    actBtn.style.display = 'block';
-    actBtn.textContent = 'Place egg\n' + RARITY[SAVE.bag[0].r].name;
-  } else {
-    actBtn.style.display = 'none';
-  }
+      text = 'Too heavy\nNeed ' + fmtNum(need.str) + ' / ' + fmtNum(need.speed);
+    } else text = 'Pick up\n' + RARITY[nearEgg.r].name + ' ' + SIZES[nearEgg.s].name;
+  } else if (nearTable()) text = '🤝 Trade';
+  else if (SAVE.bag.length && nearFreePad() >= 0) text = 'Place egg\n' + RARITY[SAVE.bag[0].r].name;
+  actBtn.style.display = text ? 'block' : 'none';
+  if (text && actBtn.textContent !== text) actBtn.textContent = text;
 }
 
 // ===== تایمر و باز شدن تخم‌ها =====
@@ -1897,8 +2324,6 @@ function updateSlots() {
     const s = SAVE.slots[i];
     if (s && now >= s.end) {
       SAVE.inv.push({ zone: s.zone, r: s.r, s: s.s });
-      scene.remove(slotMeshes[i]);
-      slotMeshes[i] = null;
       SAVE.slots[i] = null;
       save();
       updateInvUI();
@@ -1982,9 +2407,13 @@ canvas.addEventListener('pointercancel', endPointer);
 // ===== برگشت به Spawn =====
 function respawn(msg) {
   training = null;
-  stun = 0;
-  if (carried) { putHome(carried); carried = null; }
-  guards.forEach(g => { if (g.egg) putHome(g.egg); sleepGuard(g); });
+  stun = 0; jy = 0; vy = 0;
+  player.rotation.x = 0;
+  if (carried) {
+    if (carried.bag) { SAVE.bag.push({ zone: carried.zone, r: carried.r, s: carried.s }); mySaved.add(carried.id); request({ a: 'save', id: carried.id }); save(); updateInvUI(); }
+    else { released.set(carried.id, Date.now()); request({ a: 'return', id: carried.id }); }
+    carried = null;
+  }
   player.position.set(SPAWN.x, FLOOR_Y, SPAWN.z);
   showMsg(msg || 'Back to spawn!');
 }
@@ -2025,25 +2454,38 @@ function updateBits(dt) {
 
 // ===== پرتاب شدن به عقب =====
 let stun = 0, kx = 0, kz = 0, kspeed = 24, shake = 0;
+const LIMIT_X = 49.5, Z_MIN = -559.5, Z_MAX = 79.5;
+// از داخل خانه‌ها نمی‌شود رد شد
+const WALLS = PLOTS.map(p => ({ x: p.x + 4, z: p.z - 1, h: 3.6 }));
+const inHouse = (x, z) => WALLS.some(w => Math.abs(x - w.x) < w.h && Math.abs(z - w.z) < w.h);
+function moveTo(x, z) {
+  const p = player.position;
+  x = Math.max(-LIMIT_X, Math.min(LIMIT_X, x));
+  z = Math.max(Z_MIN, Math.min(Z_MAX, z));
+  const stuck = inHouse(p.x, p.z);
+  if (stuck || !inHouse(x, p.z)) p.x = x;
+  if (stuck || !inHouse(p.x, z)) p.z = z;
+}
+// پرش
+let jy = 0, vy = 0;
+function jump() { if (!training && stun <= 0 && jy === 0) vy = 11; }
+document.getElementById('jumpBtn').addEventListener('pointerdown', jump);
+addEventListener('keydown', e => { if (e.code === 'Space') jump(); });
 const flashEl = document.getElementById('flash');
-function knockBack(g) {
-  const dx = player.position.x - g.mesh.position.x;
-  const dz = player.position.z - g.mesh.position.z;
+function throwBack(dx, dz, speed, sh) {
   const d = Math.hypot(dx, dz) || 1;
-  kx = d > 0.01 ? dx / d : 0;
-  kz = d > 0.01 ? dz / d : 1;
-  kspeed = 24;
-  stun = 1.3;
-  shake = 0.7;
-  g.attack = 0.5;
+  kx = dx / d; kz = dz / d;
+  kspeed = speed; stun = 1.3; shake = sh; jy = 0; vy = 0;
+}
+function guardHit(d) {
+  if (stun > 0) return;
+  if (carried) released.set(carried.id, Date.now());
+  carried = null;
+  throwBack(Number(d.x) || 0, Number(d.z) || 1, 24, 0.7);
+  if (guards[d.g]) guards[d.g].attack = 0.5;
   flashEl.style.opacity = 0.45;
   burst(player.position.x, 1.5, player.position.z, 0xffdd33, 18);
-  // تخم دست نگهبان می‌افتد
-  g.egg = carried;
-  g.egg.held = true;
-  carried = null;
-  g.state = 'carry';
-  showMsg('The ' + GUARD_INFO[g.zone].name + ' hit you! The egg is going back.');
+  showMsg('The ' + (GUARD_INFO[d.g] || {}).name + ' hit you! The egg is going back.');
 }
 function updateKnock(dt) {
   if (flashEl.style.opacity > 0) flashEl.style.opacity = Math.max(0, flashEl.style.opacity - dt);
@@ -2053,8 +2495,7 @@ function updateKnock(dt) {
   const p = player.position;
   const k = 1.3 - stun;                // زمان گذشته
   if (k < 0.7) {                       // پرواز
-    p.x = Math.max(-LIMIT_X, Math.min(LIMIT_X, p.x + kx * kspeed * dt));
-    p.z = Math.max(Z_MIN, Math.min(Z_MAX, p.z + kz * kspeed * dt));
+    moveTo(p.x + kx * kspeed * dt, p.z + kz * kspeed * dt);
     p.y = FLOOR_Y + Math.sin(k / 0.7 * Math.PI) * 3.5;
     player.rotation.x = -k / 0.7 * Math.PI * 2;
   } else {                             // افتاده روی زمین
@@ -2064,54 +2505,7 @@ function updateKnock(dt) {
   if (stun <= 0) { p.y = FLOOR_Y; player.rotation.x = 0; }
 }
 
-// ===== حرکت و انیمیشن نگهبان‌ها =====
-function walkTo(g, x, z, speed, dt) {
-  const dx = x - g.mesh.position.x, dz = z - g.mesh.position.z;
-  const d = Math.hypot(dx, dz);
-  if (d < 0.01) return 0;
-  g.mesh.rotation.y = Math.atan2(dx, dz);
-  const step = Math.min(d, speed * dt);
-  g.mesh.position.x += dx / d * step;
-  g.mesh.position.z += dz / d * step;
-  return d - step;
-}
-function updateGuards(dt, t) {
-  guards.forEach(g => {
-    const lost = eggs.find(e => e.lost && !e.held && e.zone === g.zone);
-    if (g.state === 'chase') {
-      if (!carried || carried.zone !== g.zone) g.state = 'back';
-      else {
-        const d = walkTo(g, player.position.x, player.position.z, GUARD_SPEED, dt);
-        if (d < 2.2) knockBack(g);
-      }
-    } else if (g.state === 'carry') {
-      if (g.attack <= 0 && walkTo(g, g.egg.home.x, g.egg.home.z + 2, 9, dt) < 0.2) {
-        putHome(g.egg);
-        g.egg = null;
-        g.state = 'back';
-      }
-    } else if (lost) {
-      g.state = 'fetch';
-      if (walkTo(g, lost.mesh.position.x, lost.mesh.position.z, 13, dt) < 2.5) {
-        g.egg = lost;
-        lost.held = true;
-        lost.lost = false;
-        g.state = 'carry';
-      }
-    } else if (g.state === 'fetch') {
-      g.state = 'back';
-    } else if (g.state === 'back') {
-      if (walkTo(g, g.home.x, g.home.z, 8, dt) < 0.2) sleepGuard(g);
-    }
-    // تخم توی دهان/دست نگهبان
-    if (g.egg) {
-      const a = g.mesh.rotation.y;
-      g.egg.mesh.position.set(g.mesh.position.x + Math.sin(a) * 4.5, 2 + Math.sin(t * 12) * 0.2,
-                              g.mesh.position.z + Math.cos(a) * 4.5);
-    }
-    animateGuard(g, dt, t);
-  });
-}
+// ===== انیمیشن نگهبان‌ها =====
 function animateGuard(g, dt, t) {
   const sleeping = g.state === 'sleep';
   const r = g.rig, S = GUARD_SCALE[g.zone];
@@ -2154,7 +2548,6 @@ function animateGuard(g, dt, t) {
   g.mark.position.set(g.mesh.position.x, S * 2.5 + 3.5 + Math.sin(t * 15) * 0.2, g.mesh.position.z);
   g.mark.scale.setScalar(2);
 }
-guards.forEach(sleepGuard);
 
 // ===== برف و جرقه‌های آتشفشان + رنگ آسمان =====
 function makeFlakes(n, color, size) {
@@ -2206,8 +2599,11 @@ const STICKS = [
   { name: 'Forest Stick',  dist: 8,  color: 0x8b5a2b, glow: 0x000000 },
   { name: 'Ice Stick',     dist: 14, color: 0x8fe0ff, glow: 0x1b6f99 },
   { name: 'Desert Stick',  dist: 20, color: 0xe8b84a, glow: 0x6b4a00 },
-  { name: 'Volcano Stick', dist: 28, color: 0xff4a1a, glow: 0x992000 }
+  { name: 'Volcano Stick', dist: 28, color: 0xff4a1a, glow: 0x992000 },
+  { name: 'Galaxy Stick',  dist: 40, color: 0xb06bff, glow: 0x5a1fd0 }
 ];
+const WOOD_STICK = { name: 'Wood Stick', dist: 5, color: 0x8b5a2b, glow: 0x000000 };   // همه دارند
+const stickInfo = i => STICKS[i] || WOOD_STICK;
 function foundCount(zi) { return ANIMALS[zi].filter((n, r) => SAVE.found[zi * 6 + r]).length; }
 function hasStick(zi) { return TEST_STICKS || foundCount(zi) === 6; }
 // حیوان‌هایی که قبلاً داشتید هم ثبت می‌شوند
@@ -2307,14 +2703,13 @@ function updateIndexUI() {
 document.getElementById('idxBtn').addEventListener('click', () => { updateIndexUI(); idxP.style.display = 'flex'; });
 
 // ===== شروع =====
-refreshHomeModel();
 updateInvUI();
 updateHomeUI();
 
 // ===== حلقه بازی =====
 const zoneEl = document.getElementById('zone');
 const clock = new THREE.Clock();
-const LIMIT_X = 49.5, Z_MIN = -379.5, Z_MAX = 79.5;
+
 let saveTimer = 0;
 
 function loop() {
@@ -2335,36 +2730,25 @@ function loop() {
     const rx = Math.cos(yaw), rz = -Math.sin(yaw);
     const vx = fx * -move.y + rx * move.x;
     const vz = fz * -move.y + rz * move.x;
-    const nx = player.position.x + vx * playerSpeed() * dt;
-    const nz = player.position.z + vz * playerSpeed() * dt;
-    player.position.x = Math.max(-LIMIT_X, Math.min(LIMIT_X, nx));
-    player.position.z = Math.max(Z_MIN, Math.min(Z_MAX, nz));
+    moveTo(player.position.x + vx * playerSpeed() * dt, player.position.z + vz * playerSpeed() * dt);
     player.rotation.y = Math.atan2(vx, vz);
   }
 
+  if (training || stun > 0) { jy = 0; vy = 0; }
+  else {
+    vy -= 28 * dt;
+    jy = Math.max(0, jy + vy * dt);
+    if (jy === 0) vy = 0;
+    player.position.y = FLOOR_Y + jy;
+  }
   updateTraining(dt, t);
   updateKnock(dt);
-  // رد شدن از خط قرمز: تخم می‌رود داخل کیف
-  if (carried && player.position.z >= RED_LINE_Z) {
-    SAVE.bag.push({ zone: carried.zone, r: carried.r, s: carried.s });
-    burst(player.position.x, 2, player.position.z, RARITY[carried.r].ring, 30);
-    if (carried.w === eggWave) myGot.add(carried.k);
-    removeEgg(carried);
-    carried = null;
-    save();
-    updateInvUI();
-    showMsg('Egg saved in your Bag!');
-  }
-  updateGuards(dt, t);
+  updateWorldState(dt, t);
   animatePlayer(t, moving);
   updateEggs();
   updateHint();
   updateSlots();
   updateEconomy(dt);
-
-  if (homeModel) {
-    homeModel.position.y = FLOOR_Y + (SAVE.hunger >= 100 ? 0 : Math.abs(Math.sin(t * 3)) * 0.15);
-  }
 
   saveTimer += dt;
   if (saveTimer > 5) { saveTimer = 0; save(); }
@@ -2394,7 +2778,7 @@ function loop() {
     camera.position.y += rnd(-shake, shake) * 0.6;
   }
 
-  if (p.y > 5.5 || Math.abs(p.x) > 51 || p.z < -381 || p.z > 81) respawn();
+  if (p.y > 7 || Math.abs(p.x) > 51 || p.z < -561 || p.z > 81) respawn();
 
   if (window.extUpdate) window.extUpdate(dt, t);
   renderer.render(scene, camera);
@@ -2521,6 +2905,7 @@ const SCREENS = {
     item('🌍', 'Servers', 'green2', () => { fromGame = false; openScreen('servers'); });
     item('🧑‍🎨', 'Character', 'pink', () => { fromGame = false; respawn('Character'); openScreen('char'); });
     item('👥', 'Friends', 'blue', () => { fromGame = false; openScreen('friends'); });
+    item('🎁', 'Gift Codes', 'green2', () => { fromGame = false; openScreen('codes'); });
     item('⚙️', 'Settings', 'purple', () => { fromGame = false; openScreen('settings'); });
     item('🚪', 'Exit', 'red', exitGame);
   },
@@ -2648,6 +3033,15 @@ const SCREENS = {
     card.append(list);
     back(card);
   },
+  codes(card) {
+    title(card, '🎁 Gift Codes');
+    const input = el('input');
+    input.placeholder = 'Code'; input.inputMode = 'numeric'; input.maxLength = 6;
+    const row = el('div', 'row');
+    row.append(input, button('Use', () => redeemCode(input.value), ''));
+    card.append(row);
+    back(card);
+  },
   exit(card) {
     title(card, 'Goodbye!');
     card.append(el('div', 'note', 'Your progress is saved. You can close this page now.'),
@@ -2672,10 +3066,10 @@ $('songBtn').addEventListener('click', () => { startMusic(); setSong(SAVE.song +
 
 // ===== Online =====
 const BROKER = window.TEST_BROKER || 'wss://broker.emqx.io:8084/mqtt';
-const ROOT = 'saveyourpet-7q2x/v1/';
+const ROOT = 'saveyourpet-7q2x/v2/';
 const players = new Map();     // همه بازیکن‌های آنلاین
 const remotes = new Map();     // بازیکن‌های همین سرور
-let mq = null, online = false;
+let mq = null, online = false, joinedAt = 0, since = 0, synced = false;
 function cleanName(s) { return String(s || '').replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 12); }
 function num(v, a, b) { v = Number(v); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : a; }
 function netStatus() {
@@ -2691,7 +3085,6 @@ function countIn(n) {
   players.forEach((p, id) => { if (id !== SAVE.id && p.server === n && isOnline(id)) c++; });
   return c + (myServer === n ? 1 : 0);
 }
-// همیشه ۳ سرور جای خالی‌دار هست؛ اگر یکی پر شود سرور تازه ساخته می‌شود
 function serverList() {
   const list = [];
   let open = 0, last = 0;
@@ -2709,6 +3102,57 @@ function sendPresence() {
 }
 function publishOffline() {
   if (online) mq.publish(ROOT + 'p/' + SAVE.id, JSON.stringify({ n: SAVE.name, off: 1 }), { retain: true });
+}
+// میزبان = قدیمی‌ترین بازیکن سرور
+function hostId() {
+  let id = SAVE.id, j = since;
+  remotes.forEach((r, rid) => { if (r.j < j || (r.j === j && rid < id)) { id = rid; j = r.j; } });
+  return id;
+}
+NET.isHost = () => !(myServer > 0 && online) || (Date.now() - joinedAt > 2500 && hostId() === SAVE.id);
+NET.send = q => { if (online && myServer > 0) mq.publish(ROOT + 's/' + myServer + '/rq/' + SAVE.id, JSON.stringify(q), { qos: 1 }); };
+NET.tell = (id, d) => { if (online && myServer > 0) mq.publish(ROOT + 's/' + myServer + '/ev/' + id, JSON.stringify(Object.assign({ from: SAVE.id }, d)), { qos: 1 }); };
+NET.peers = () => Array.from(remotes, ([id, r]) => ({ id, x: r.group.position.x, y: r.group.position.y, z: r.group.position.z, ry: r.ry || 0 }));
+NET.chime = () => {   // صدای جادویی
+  if (!AC || AC.state !== 'running') return;
+  const out = AC.createGain(); out.gain.value = 0.25; out.connect(AC.destination);
+  [72, 76, 79, 84, 88, 91, 96, 91, 96, 100].forEach((n, i) => {
+    const o = AC.createOscillator(), g = AC.createGain(), at = AC.currentTime + i * 0.11;
+    o.type = i % 2 ? 'sine' : 'triangle'; o.frequency.value = freq(n);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.6, at + 0.02); g.gain.exponentialRampToValueAtTime(0.001, at + 0.9);
+    o.connect(g); g.connect(out); o.start(at); o.stop(at + 1);
+  });
+};
+const STATES = ['sleep', 'chase', 'fetch', 'carry', 'back'], PLACES = ['nest', 'loose', 'held', 'guard'];
+function sendWorld() {
+  mq.publish(ROOT + 's/' + myServer + '/w', JSON.stringify({
+    from: SAVE.id, w: worldWave,
+    e: Array.from(world.values(), e => [e.id, e.zone, e.r, e.s, +e.x.toFixed(1), +e.z.toFixed(1), PLACES.indexOf(e.st), e.by, e.bag]),
+    g: guards.map(g => [+g.mesh.position.x.toFixed(2), +g.mesh.position.z.toFixed(2), +g.mesh.rotation.y.toFixed(2), STATES.indexOf(g.state), g.egg || ''])
+  }));
+}
+function onWorld(d) {
+  if (d.from === SAVE.id || !Array.isArray(d.e) || !Array.isArray(d.g)) return;
+  if (synced && d.from !== hostId()) return;
+  const w = num(d.w, 0, 1e9);
+  if (w < worldWave && synced) return;
+  const seen = new Set();
+  d.e.slice(0, 60).forEach(a => {
+    if (!Array.isArray(a) || !ZONES[a[1] + 1] || !RARITY[a[2]] || !SIZES[a[3]] || !PLACES[a[6]]) return;
+    const id = String(a[0]);
+    seen.add(id);
+    const old = world.get(id);
+    world.set(id, { id, zone: a[1], r: a[2], s: a[3], x: num(a[4], -50, 50), z: num(a[5], -560, 80), st: PLACES[a[6]], by: String(a[7]), bag: a[8] ? 1 : 0, t: old ? old.t : 0 });
+  });
+  Array.from(world.keys()).forEach(id => { if (!seen.has(id)) world.delete(id); });
+  d.g.slice(0, guards.length).forEach((a, i) => {
+    const g = guards[i];
+    g.tx = num(a[0], -50, 50); g.tz = num(a[1], -560, 80); g.ry = num(a[2], -7, 7);
+    g.state = STATES[a[3]] || 'sleep'; g.egg = a[4] ? String(a[4]) : null;
+    if (!synced) g.mesh.position.set(g.tx, FLOOR_Y, g.tz);
+  });
+  synced = true;
+  setWave(w);
 }
 function connect() {
   if (!window.mqtt) return;
@@ -2737,13 +3181,19 @@ function connect() {
       if (SAVE.friends.includes(id)) SAVE.names[id] = players.get(id).name;
     } else if (parts[0] === 's' && Number(parts[1]) === myServer) {
       if (parts[2] === 'st') onState(parts[3], d);
-      else if (parts[2] === 'hit' && parts[3] === SAVE.id) onHit(d);
+      else if (parts[2] === 'w') onWorld(d);
+      else if (parts[2] === 'rq') { if (parts[3] !== SAVE.id && NET.isHost()) applyRequest(d, parts[3]); }
+      else if (parts[2] === 'ev' && parts[3] === SAVE.id && remotes.has(d.from)) {
+        if (d.t === 'hit') onHit(d);
+        else if (d.t === 'ghit') guardHit(d);
+        else onTrade(d);
+      }
     }
   });
 }
-function subscribeServer(n) { mq.subscribe([ROOT + 's/' + n + '/st/+', ROOT + 's/' + n + '/hit/' + SAVE.id]); }
+const serverTopics = n => ['st/+', 'ev/' + SAVE.id, 'w', 'rq/+'].map(t => ROOT + 's/' + n + '/' + t);
+function subscribeServer(n) { mq.subscribe(serverTopics(n), { qos: 1 }); }
 
-let joinedAt = 0;
 function joinServer(n) {
   if (n > 0 && !online) { showMsg('Not connected yet'); return; }
   if (n > 0 && n !== myServer && countIn(n) >= MAX_PLAYERS) { showMsg('Server is full'); return; }
@@ -2751,21 +3201,22 @@ function joinServer(n) {
   leaveServer();
   respawn('Welcome!');
   myServer = n;
-  joinedAt = Date.now();
+  joinedAt = since = Date.now();
+  resetWorld();
   if (n > 0) subscribeServer(n);
   setPlot(0);
-  spawnEggs();
   sendPresence();
   openScreen('play');
   showMsg(n > 0 ? 'Joined Server ' + n : 'Offline game');
 }
+function resetWorld() { synced = false; world.clear(); worldWave = 0; announced = 0; newWave(Math.floor(Date.now() / EGG_RESET)); }
 function leaveServer() {
+  closeTrade(true);
   if (myServer > 0 && online) {
     mq.publish(ROOT + 's/' + myServer + '/st/' + SAVE.id, JSON.stringify({ bye: 1 }));
-    mq.unsubscribe([ROOT + 's/' + myServer + '/st/+', ROOT + 's/' + myServer + '/hit/' + SAVE.id]);
+    mq.unsubscribe(serverTopics(myServer));
   }
   Array.from(remotes.keys()).forEach(removeRemote);
-  gotEggs.clear();
 }
 
 // ----- دیگران -----
@@ -2786,51 +3237,47 @@ function cleanLook(a) {
   LOOK_OPTIONS.forEach(([key, , list], i) => { look[key] = Math.floor(num(a && a[i], 0, list.length - 1)); });
   return look;
 }
+function cleanPet(a) {
+  return Array.isArray(a) && ZONES[a[0] + 1] && RARITY[a[1]] && SIZES[a[2]] ? { zone: a[0], r: a[1], s: a[2] } : null;
+}
 function onState(id, d) {
   if (id === SAVE.id) return;
   if (d.bye) { removeRemote(id); return; }
   let r = remotes.get(id);
   if (!r) {
-    r = { group: new THREE.Group(), key: '', egg: null, eggKey: '', stick: null, x: num(d.x, -50, 50), y: num(d.y, 0, 8), z: num(d.z, -380, 80) };
+    r = { group: new THREE.Group(), key: '', stick: null, x: num(d.x, -50, 50), y: num(d.y, 0, 8), z: num(d.z, -560, 80) };
     r.group.position.set(r.x, r.y, r.z);
     r.group.rotation.order = 'YXZ';
     scene.add(r.group);
     remotes.set(id, r);
   }
+  r.name = cleanName(d.n) || 'Player';
   const key = JSON.stringify([d.lk, d.n]);
   if (key !== r.key) {
     r.key = key;
     r.group.clear();
     r.body = buildCharacter(cleanLook(d.lk));
-    r.group.add(r.body.group, nameTag(cleanName(d.n) || 'Player'));
+    r.group.add(r.body.group, nameTag(r.name));
     r.stick = null;
   }
-  r.x = num(d.x, -50, 50); r.y = num(d.y, 0, 8); r.z = num(d.z, -380, 80);
-  r.ry = num(d.ry, -7, 7); r.rx = num(d.rx, -7, 7); r.mv = !!d.mv;
-  r.st = Math.floor(num(d.st, -1, 3));
+  r.x = num(d.x, -50, 50); r.y = num(d.y, 0, 8); r.z = num(d.z, -560, 80);
+  r.ry = num(d.ry, -7, 7); r.rx = num(d.rx, -7, 7); r.mv = !!d.mv; r.tr = d.tr;
+  r.j = num(d.j, 0, 1e14);
+  r.st = Math.floor(num(d.st, -1, STICKS.length - 1));
   r.plot = Math.floor(num(d.pl, 0, 5));
-  r.taken = Array.isArray(d.t) ? d.t.slice(0, 30) : [];
-  r.wave = d.w;
-  if (r.wave === eggWave && Array.isArray(d.got)) d.got.slice(0, 30).forEach(k => gotEggs.add(k));
-  // تخمی که در دستش است
-  const c = Array.isArray(d.c) && RARITY[d.c[0]] && SIZES[d.c[1]] ? d.c : null;
-  const eggKey = c ? c[0] + '/' + c[1] : '';
-  if (eggKey !== r.eggKey) {
-    if (r.egg) scene.remove(r.egg);
-    r.egg = c ? makeEgg(RARITY[c[0]], SIZES[c[1]]) : null;
-    if (r.egg) scene.add(r.egg);
-    r.eggKey = eggKey;
-  }
+  const y = d.yd || {};
+  r.yard = {
+    name: r.name, upT: Math.floor(num(y.t, 0, TIERS.length - 1)), upB: Math.floor(num(y.b, 0, TIERS.length - 1)),
+    eggs: [0, 1, 2].map(i => cleanPet(y.e && y.e[i])), pet: cleanPet(y.p)
+  };
   r.seen = Date.now();
-  // اگر دو نفر یک حیاط داشته باشند، آیدی بزرگ‌تر جابه‌جا می‌شود
   if (r.plot === MY_PLOT && id < SAVE.id) {
     const used = new Set(Array.from(remotes.values(), o => o.plot));
     const free = [0, 1, 2, 3, 4, 5].find(i => !used.has(i));
     if (free !== undefined) setPlot(free);
   }
-  // اگر همزمان وارد شدیم و سرور بیش از ۶ نفر شد
   if (remotes.size >= MAX_PLAYERS && Date.now() - joinedAt < 4000) {
-    leaveServer(); myServer = null; setPlot(0); spawnEggs(); sendPresence();
+    leaveServer(); myServer = null; setPlot(0); resetWorld(); sendPresence();
     openScreen('servers'); showMsg('Server is full');
   }
 }
@@ -2838,25 +3285,23 @@ function removeRemote(id) {
   const r = remotes.get(id);
   if (!r) return;
   scene.remove(r.group);
-  if (r.egg) scene.remove(r.egg);
   remotes.delete(id);
+  if (trade && trade.id === id) { closeTrade(); showMsg('Trade cancelled'); }
 }
 function onHit(d) {
   if (screen !== 'play' || stun > 0) return;
-  const dx = num(d.x, -1, 1), dz = num(d.z, -1, 1), s = Math.floor(num(d.st, 0, 3));
-  if (!remotes.has(d.from)) return;
   stopTraining();
-  const len = Math.hypot(dx, dz) || 1;
-  kx = dx / len; kz = dz / len;
-  kspeed = STICKS[s].dist / 0.7;
-  stun = 1.3; shake = 0.4;
-  burst(player.position.x, 1.8, player.position.z, STICKS[s].color, 16);
+  closeTrade(true);
+  if (carried) dropCarried();   // تخم از دست می‌افتد و بقیه می‌توانند بردارند
+  const s = Math.floor(num(d.st, -1, STICKS.length - 1));
+  throwBack(num(d.x, -1, 1), num(d.z, -1, 1), stickInfo(s).dist / 0.7, 0.4);
+  burst(player.position.x, 1.8, player.position.z, stickInfo(s).color, 16);
 }
 
 // ----- چوب -----
 let swing = 0, hitWait = 0;
 $('hitBtn').addEventListener('pointerdown', () => {
-  if (hitWait > 0 || stun > 0 || training || SAVE.stick < 0) return;
+  if (hitWait > 0 || stun > 0 || training) return;
   hitWait = 0.8;
   swing = 0.3;
   const p = player.position;
@@ -2869,46 +3314,135 @@ $('hitBtn').addEventListener('pointerdown', () => {
   const g = remotes.get(target).group;
   const dx = g.position.x - p.x, dz = g.position.z - p.z, d = Math.hypot(dx, dz) || 1;
   player.rotation.y = Math.atan2(dx, dz);
-  if (online) mq.publish(ROOT + 's/' + myServer + '/hit/' + target,
-    JSON.stringify({ from: SAVE.id, x: dx / d, z: dz / d, st: SAVE.stick }));
-  burst(g.position.x, 1.8, g.position.z, STICKS[SAVE.stick].color, 16);
+  NET.tell(target, { t: 'hit', x: dx / d, z: dz / d, st: SAVE.stick });
+  burst(g.position.x, 1.8, g.position.z, stickInfo(SAVE.stick).color, 16);
 });
 
+// ----- معامله -----
+let trade = null;   // { id, open, mine, theirs, ok, theirOk }
+const tradeP = $('tradeP');
+const sameItem = (a, b) => !!a && !!b && a.k === b.k && a.zone === b.zone && a.r === b.r && a.s === b.s;
+function cleanItem(a) {
+  const p = a && cleanPet([a.zone, a.r, a.s]);
+  return p ? Object.assign(p, { k: a.k === 'egg' ? 'egg' : 'pet' }) : null;
+}
+const itemName = it => !it ? '—' : it.k === 'egg' ? '🥚 ' + ZONES[it.zone + 1].name + ' ' + eggLabel(it) : '🐾 ' + petName(it) + ' · ' + RARITY[it.r].name;
+function closeTrade(tellPeer) {
+  if (trade && tellPeer) NET.tell(trade.id, { t: 'tcancel' });
+  trade = null;
+  tradeP.style.display = 'none';
+}
+NET.openTrade = () => {
+  if (!(myServer > 0 && online)) { showMsg('Join a server to trade'); return; }
+  trade = null;
+  renderTrade();
+};
+function renderTrade() {
+  const box = $('tradeBody');
+  box.innerHTML = '';
+  tradeP.style.display = 'flex';
+  if (!trade) {
+    box.append(el('div', 'note', 'Stand at the table with a friend, then tap their name.'));
+    let any = false;
+    remotes.forEach((r, id) => {
+      if (Math.hypot(r.group.position.x - TRADE.x, r.group.position.z - TRADE.z) > 10) return;
+      any = true;
+      const row = el('div', 'row');
+      row.append(el('span', '', r.name), button('Ask to trade', () => { trade = { id, open: false }; NET.tell(id, { t: 'treq' }); renderTrade(); }, ''));
+      box.append(row);
+    });
+    if (!any) box.append(el('div', 'note', 'Nobody is near the table.'), button('Refresh', renderTrade, ''));
+    return;
+  }
+  const name = (remotes.get(trade.id) || {}).name || 'Player';
+  if (!trade.open) {
+    if (trade.asked) {
+      box.append(el('div', 'note', name + ' wants to trade with you'), button('Accept', () => { trade.open = true; NET.tell(trade.id, { t: 'tyes' }); renderTrade(); }, ''));
+    } else box.append(el('div', 'note', 'Waiting for ' + name + '…'));
+    return;
+  }
+  box.append(el('h3', '', 'You give' + (trade.ok ? ' ✓' : '')), el('div', 'row', itemName(trade.mine)),
+             el('h3', '', name + ' gives' + (trade.theirOk ? ' ✓' : '')), el('div', 'row', itemName(trade.theirs)));
+  const confirm = button(trade.ok ? 'Waiting for ' + name : 'Confirm trade', () => {
+    trade.ok = true;
+    NET.tell(trade.id, { t: 'tok', give: trade.mine, get: trade.theirs });
+    finishTrade(); if (trade) renderTrade();
+  }, 'mBtn');
+  confirm.disabled = !trade.mine || !trade.theirs || trade.ok;
+  box.append(confirm, el('h3', '', 'Choose what you give'));
+  const items = SAVE.bag.map((e, i) => ({ k: 'egg', zone: e.zone, r: e.r, s: e.s, i }))
+    .concat(SAVE.inv.map((e, i) => ({ k: 'pet', zone: e.zone, r: e.r, s: e.s, i })));
+  if (!items.length) box.append(el('div', 'note', 'Your bag is empty.'));
+  items.forEach(it => {
+    const row = el('div', 'row');
+    row.append(el('span', '', itemName(it)), button('Offer', () => {
+      trade.mine = { k: it.k, zone: it.zone, r: it.r, s: it.s };
+      trade.ok = trade.theirOk = false;
+      NET.tell(trade.id, { t: 'toffer', item: trade.mine });
+      renderTrade();
+    }, ''));
+    box.append(row);
+  });
+}
+function finishTrade() {
+  if (!trade || !trade.ok || !trade.theirOk) return;
+  const give = trade.mine, get = trade.theirs;
+  const list = give.k === 'egg' ? SAVE.bag : SAVE.inv;
+  const i = list.findIndex(e => e.zone === give.zone && e.r === give.r && e.s === give.s);
+  if (i < 0) { closeTrade(true); return; }
+  list.splice(i, 1);
+  const item = { zone: get.zone, r: get.r, s: get.s };
+  if (get.k === 'egg') SAVE.bag.push(item); else { SAVE.inv.push(item); markFound(item); }
+  save(); updateInvUI();
+  closeTrade();
+  showMsg('Trade done! You got ' + itemName(get));
+}
+function onTrade(d) {
+  if (d.t === 'treq') {
+    if (trade || screen !== 'play') { NET.tell(d.from, { t: 'tcancel' }); return; }
+    trade = { id: d.from, open: false, asked: true };
+    renderTrade();
+    return;
+  }
+  if (!trade || d.from !== trade.id) return;
+  if (d.t === 'tcancel') { closeTrade(); showMsg('Trade cancelled'); return; }
+  if (d.t === 'tyes' && !trade.asked) trade.open = true;
+  else if (d.t === 'toffer') { trade.theirs = cleanItem(d.item); trade.ok = trade.theirOk = false; }
+  else if (d.t === 'tok') {
+    if (sameItem(cleanItem(d.give), trade.theirs) && sameItem(cleanItem(d.get), trade.mine)) trade.theirOk = true;
+  }
+  finishTrade();
+  if (trade) renderTrade();
+}
+$('tradeClose').addEventListener('click', () => closeTrade(true));
+
 // ----- هر فریم -----
-let sendTimer = 0, presenceTimer = 0, takenKey = '';
+let sendTimer = 0, presenceTimer = 0, worldTimer = 0, lastFrame = Date.now();
 function sendState() {
   const p = player.position;
-  const taken = [];
-  if (carried && carried.w === eggWave) taken.push(carried.k);
-  guards.forEach(g => { if (g.egg && g.egg.w === eggWave) taken.push(g.egg.k); });
+  const pet = o => o ? [o.zone, o.r, o.s] : 0;
   mq.publish(ROOT + 's/' + myServer + '/st/' + SAVE.id, JSON.stringify({
-    n: SAVE.name, lk: LOOK_OPTIONS.map(o => SAVE.look[o[0]]),
+    n: SAVE.name, lk: LOOK_OPTIONS.map(o => SAVE.look[o[0]]), j: since,
     x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2),
     ry: +player.rotation.y.toFixed(2), rx: +player.rotation.x.toFixed(2),
-    mv: Math.hypot(move.x, move.y) > 0.05 || training ? 1 : 0,
-    st: SAVE.stick, pl: MY_PLOT, w: eggWave, t: taken, got: Array.from(myGot),
-    c: carried ? [carried.r, carried.s] : null
+    mv: Math.hypot(move.x, move.y) > 0.05 || training ? 1 : 0, tr: training,
+    st: SAVE.stick, pl: MY_PLOT,
+    yd: { t: SAVE.upT, b: SAVE.upB, e: SAVE.slots.map(pet), p: pet(SAVE.home) }
   }));
-}
-// تخمی که دیگران برداشته‌اند پنهان می‌شود
-function hideTakenEggs() {
-  const taken = new Set(gotEggs);
-  remotes.forEach(r => { if (r.wave === eggWave) r.taken.forEach(k => taken.add(k)); });
-  eggs.forEach(e => {
-    const gone = e !== carried && !e.held && e.w === eggWave && taken.has(e.k);
-    e.gone = gone;
-    e.mesh.visible = !gone;
-  });
 }
 function extUpdate(dt, t) {
   hitWait = Math.max(0, hitWait - dt);
   swing = Math.max(0, swing - dt);
-  stickMesh.visible = SAVE.stick >= 0 && training === null && screen === 'play';
+  stickMesh.visible = training === null && screen === 'play';
   $('hitBtn').style.display = stickMesh.visible && stun <= 0 ? 'block' : 'none';
   $('hitBtn').style.opacity = hitWait > 0 ? 0.5 : 1;
+  $('jumpBtn').style.display = screen === 'play' ? 'block' : 'none';
   if (swing > 0) armR.rotation.x = -2.6 + (1 - swing / 0.3) * 2.4;
 
   const now = Date.now();
+  // اگر گوشی مدتی در پس‌زمینه بود، دوباره هماهنگ شو
+  if (now - lastFrame > 3000) { joinedAt = since = now; synced = false; }
+  lastFrame = now;
   remotes.forEach((r, id) => {
     if (now - r.seen > 6000) { removeRemote(id); return; }
     const k = Math.min(1, dt * 12), g = r.group;
@@ -2918,33 +3452,36 @@ function extUpdate(dt, t) {
     g.rotation.y = r.ry; g.rotation.x = r.rx;
     const s = r.mv ? Math.sin(t * 10) * 0.7 : 0, b = r.body;
     b.legL.rotation.x = s; b.legR.rotation.x = -s;
-    b.armL.rotation.x = -s; b.armR.rotation.x = s;
-    if (r.st >= 0 && (!r.stick || r.stick.userData.st !== r.st)) {
+    b.armL.rotation.x = -s; b.armR.rotation.x = r.tr === 'bar' ? Math.PI : s;
+    if (r.tr === 'bar') b.armL.rotation.x = Math.PI;
+    if (!r.stick || r.stick.userData.st !== r.st) {
       if (r.stick) r.stick.removeFromParent();
       r.stick = stickMesh.clone();
       r.stick.visible = true;
-      const m = new THREE.MeshLambertMaterial({ color: STICKS[r.st].color, emissive: STICKS[r.st].glow });
+      const m = new THREE.MeshLambertMaterial({ color: stickInfo(r.st).color, emissive: stickInfo(r.st).glow });
       r.stick.children.forEach(c => { c.material = m; });
       r.stick.userData.st = r.st;
       b.armR.add(r.stick);
     }
-    if (r.egg) r.egg.position.set(g.position.x + Math.sin(r.ry) * 1.4, g.position.y + 0.4, g.position.z + Math.cos(r.ry) * 1.4);
   });
-  hideTakenEggs();
+  // حیاط‌ها: خانه، اسم، تخم‌ها، حیوان و وسیله‌های همه
+  const owners = {};
+  remotes.forEach(r => { if (r.yard) owners[r.plot] = r.yard; });
+  owners[MY_PLOT] = { name: SAVE.name, upT: SAVE.upT, upB: SAVE.upB, eggs: SAVE.slots, pet: SAVE.home, mine: true };
+  for (let i = 0; i < 6; i++) dressYard(i, owners[i], t);
 
-  if (online) {
-    sendTimer += dt;
-    if (myServer > 0 && sendTimer > 0.12) { sendTimer = 0; sendState(); }
+  if (online && myServer > 0) {
+    sendTimer += dt; worldTimer += dt;
+    if (sendTimer > 0.12) { sendTimer = 0; sendState(); }
+    if (worldTimer > 0.12 && NET.isHost() && remotes.size) { worldTimer = 0; synced = true; sendWorld(); }
   }
   presenceTimer += dt;
   if (presenceTimer > 8) { presenceTimer = 0; sendPresence(); }
-  // تازه کردن لیست‌ها
   menuTimer += dt;
   if (menuTimer > 1.5 && (screen === 'servers' || screen === 'friends')) {
     menuTimer = 0;
     if (document.activeElement.tagName !== 'INPUT') render();
   }
-  // دوربین ساخت کارکتر
   if (screen === 'char') {
     const p = player.position, tall = innerHeight > innerWidth;
     player.rotation.set(0, 0, 0);
@@ -2969,12 +3506,12 @@ window.extUpdate = extUpdate;
 });
 
 setInterval(() => {
-  timerEl.textContent = 'New eggs in ' + fmt(((eggWave + 1) * EGG_RESET - Date.now()) / 1000);
-  if (Math.floor(Date.now() / EGG_RESET) !== eggWave) { spawnEggs(); showMsg('New eggs!'); }
+  timerEl.textContent = 'New eggs in ' + fmt(((worldWave + 1) * EGG_RESET - Date.now()) / 1000);
 }, 500);
 
 window.addEventListener('pagehide', () => { if (online) { leaveServer(); publishOffline(); } });
 connect();
+resetWorld();
 openScreen('main');
 </script>
 </body>
